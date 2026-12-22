@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Athene IA Booking",
+    "title": "Aletheia Booking",
     "version": "0.1.0"
   },
   "paths": {

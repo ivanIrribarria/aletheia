@@ -1,6 +1,6 @@
-# Athene IA
+# Aletheia
 
-Bilingual Senior SDET portfolio and booking concurrency lab.
+Aletheia (ἀλήθεια) means truth. This bilingual Senior SDET portfolio explores a practical question: what evidence would change our mind about the way a system works?
 
 ## Static portfolio
 

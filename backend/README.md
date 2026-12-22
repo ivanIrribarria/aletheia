@@ -1,4 +1,4 @@
-# Athene IA Booking
+# Aletheia Booking
 
 ¿Pueden dos clientes reservar la última plaza? El evento 1 comienza con una plaza.
 La API identifica cada intento por el par de evento y clave de idempotencia.

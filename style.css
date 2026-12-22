@@ -8,7 +8,9 @@ button{border:none;background:none;border-radius:15px;padding:8px 15px}
 .languages button[aria-pressed=true],.cta{background:var(--ink);color:#edffff}
 a:hover,button:hover{color:var(--accent)}
 .languages button[aria-pressed=true]:hover,.cta:hover{background:var(--accent);color:white}
-.brand{display:flex;align-items:center;gap:6px;font:bold 30px Roboto,Arial,sans-serif;letter-spacing:-1px}
+.brand{display:flex;align-items:center;font:bold 30px Roboto,Arial,sans-serif;letter-spacing:-1px}
+.brand img{margin-right:8px}
+.meaning{font-size:15px;line-height:1.45;max-width:54ch}
 .brand span,em,strong,.cards a{color:var(--accent)}
 nav,.languages,#tabs,.cta,.cards a{font-size:14px;font-weight:600}
 .languages{gap:1px}
