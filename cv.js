@@ -7,7 +7,7 @@ find('#back').href=en?'./?lang=en':'./'
 find('#copy').textContent=text('Copiar enlace al CV','Copy CV link')
 find('#copy').onclick=async()=>{
   try{
-    await navigator.clipboard.writeText(location.href)
+    await navigator.clipboard.writeText('https://aletheia-qa.pages.dev/cv'+(en?'?lang=en':''))
     find('[role=status]').textContent=text('Enlace copiado','Link copied')
   }catch{find('[role=status]').textContent=location.href}
 }

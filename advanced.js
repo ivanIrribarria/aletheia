@@ -81,7 +81,7 @@ function contractEditor(root){
   editor.value=draft.json??JSON.stringify(samples[draft.status],null,2)
   validate()
   const link=element(root,'a',t('Consultar contrato ↗|View contract ↗'))
-  link.href='https://github.com/ivanIrribarria/athene-ia/blob/main/backend/src/main/resources/static/openapi.json'
+  link.href='https://github.com/ivanIrribarria/aletheia/blob/main/backend/src/main/resources/static/openapi.json'
   element(root,'p',t('Validación local del cuerpo con Ajv. Los identificadores numéricos se limitan a enteros seguros de JavaScript.|Local body validation with Ajv. Numeric IDs are limited to JavaScript safe integers.'))
 }
 function bars(parent,times,goal){

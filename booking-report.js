@@ -1,8 +1,8 @@
 const bookingReport = {
-  "id": 51087548997,
+  "id": 51090179722,
   "attempt": 1,
-  "sha": "d7c7287e2df1b97d081b44bf3930746bc7bb528d",
-  "date": "2026-12-22T14:52:30Z",
+  "sha": "7f467ba9a3ed835ce173646a4252654356c17e7a",
+  "date": "2026-12-22T15:04:06Z",
   "status": "success",
   "groups": {
     "lastSeat": [
@@ -28,10 +28,10 @@ const bookingReport = {
   },
   "k6": {
     "times": [
-      4.56,
-      8.6,
-      10.33,
-      129.16
+      2.22,
+      5.48,
+      8.9,
+      79.37
     ],
     "requests": 200,
     "errors": 0,

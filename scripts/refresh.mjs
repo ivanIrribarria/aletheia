@@ -1,7 +1,7 @@
 import {writeFile} from 'node:fs/promises'
 import {pathToFileURL} from 'node:url'
 
-const api='https://api.github.com/repos/ivanIrribarria/athene-ia/actions/'
+const api='https://api.github.com/repos/ivanIrribarria/aletheia/actions/'
 async function get(path){
   const res=await fetch(api+path,{headers:{'User-Agent':'aletheia-static-build'},signal:AbortSignal.timeout(6000)})
   if(!res.ok)throw Error('GitHub HTTP '+res.status)

@@ -98,7 +98,7 @@ function renderReport(){
   add(meta,'h3',groups.length?passed+' / '+(passed+failed+skipped)+t(' superadas| passed'):t('Sin informe JUnit|No JUnit report'))
   add(meta,'p','CI · '+r.status+' · '+failed+t(' fallidas · | failed · ')+skipped+t(' omitidas| skipped'))
   const link=add(meta,'a',t('Ver ejecución en GitHub ↗|View run on GitHub ↗'))
-  link.href='https://github.com/ivanIrribarria/athene-ia/actions/runs/'+r.id+'/attempts/'+r.attempt
+  link.href='https://github.com/ivanIrribarria/aletheia/actions/runs/'+r.id+'/attempts/'+r.attempt
   const list=add(panel,'div','')
   for(const [key,[pass,fail,skip]] of groups){
     const line=add(list,'div',names[key]?t(names[key]):key)
