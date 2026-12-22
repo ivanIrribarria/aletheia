@@ -1,7 +1,8 @@
 name: Booking API
 on:
   push:
-    paths: ['backend/**', '.github/workflows/booking.yml']
+    branches: [main]
+    paths: ['backend/**', '.github/workflows/booking.yml', 'scripts/report.py']
   pull_request:
     paths: ['backend/**', '.github/workflows/booking.yml']
   workflow_dispatch:
@@ -9,6 +10,8 @@ permissions:
   contents: read
 jobs:
   booking:
+    outputs:
+      report: ${{ steps.summary.outputs.report }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -17,5 +20,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: sh mvnw -B -ntp verify
+      - id: verify
+        run: sh mvnw -B -ntp verify
         working-directory: backend
+      - id: summary
+        if: success() || failure()
+        env:
+          VERIFY: ${{ steps.verify.outcome }}
+        run: python3 scripts/report.py
+  evidence:
+    needs: booking
+    if: always() && needs.booking.outputs.report != ''
+    name: 'JUnit · ${{ needs.booking.outputs.report }}'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Counts per case are passed, failed, skipped."
