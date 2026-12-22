@@ -278,3 +278,93 @@ h1{font-size:clamp(39px,11vw,65px)}
  .resume time,.resume small,.resume a{font-size:9.5pt}
  .resume #work{padding-top:8pt}
 }
+/* Collection and suite controls */
+#booking,.switches,#activity,#runDetail{
+  border:1px solid #fff;box-shadow:inset 0 1px 2px #fff,0 12px 32px #1257710c,0 2px 6px #0e536309;
+  background:linear-gradient(125deg,#ffffffbd,#e3f7fa96);backdrop-filter:blur(20px) saturate(145%)
+}
+#booking{padding:clamp(12px,2vw,24px);background:radial-gradient(ellipse at 2% 20%,#94edf560,transparent 58%),linear-gradient(120deg,#ffffffad,#caf1f780)}
+.apiHead,.apiInfo,.apiTools,.apiNav,.apiPath,.switches{display:flex;align-items:center;gap:12px}
+.apiHead,.apiTools{justify-content:space-between;flex-wrap:wrap}
+.apiHead{margin-bottom:18px}
+.apiHead>b{font-size:20px;letter-spacing:-.04em}
+.apiHead>b:before{content:'';display:inline-block;width:13px;height:13px;margin-right:10px;border-radius:4px;transform:rotate(45deg);background:linear-gradient(135deg,#50e5ec,#007984);box-shadow:inset 0 1px 2px #fff,0 2px 6px #0086974f}
+.switches{gap:3px;padding:4px;border-radius:16px;flex-wrap:wrap;width:fit-content}
+.switches button,.apiMenu button,.apiNav button,.apiTools button,.apiFields button,.apiPath button{font-size:14px;font-weight:600;transition:background .18s,box-shadow .18s,transform .18s;border-radius:12px}
+.switches button[aria-pressed=true],.apiPath button{background:#005e6a;color:#fff;box-shadow:inset 0 1px 1px #ffffff80,0 3px 7px #004a5d22}
+.switches button[aria-pressed=true]:hover,.apiPath button:hover{background:#007784}
+#booking button:active,.switches button:active{transform:scale(.97)}
+#booking button:disabled{opacity:.52;cursor:default}
+.apiGrid{display:grid;grid-template-columns:clamp(205px,23%,280px) minmax(0,1fr);gap:18px}
+.apiMenu small{display:block;margin:20px 10px 6px}
+.apiMenu small:first-child{margin-top:8px}
+.apiMenu button{display:flex;align-items:center;gap:12px;padding:11px;width:100%;text-align:left}
+.apiMenu button:hover,.suiteCards button:hover{background:#ffffff8c}
+.apiMenu button[aria-pressed=true]{background:#ffffffe3;color:#004e59;box-shadow:inset 0 0 0 1px white,0 4px 12px #16466310}
+.apiMenu button b,.apiPath b{color:#006e76;font:700 12px/1.5 Consolas,monospace}
+.apiPanel{padding:clamp(15px,2.1vw,30px);border:1px solid white;border-radius:18px;background:#ffffffec;box-shadow:0 6px 20px #0b55620b}
+.apiPanel h4{font-size:clamp(22px,2.3vw,32px);line-height:1.1;letter-spacing:-.045em;margin:12px 0}
+.apiPath{background:#e8f7f8;border:1px solid #bddfe3;padding:6px 6px 6px 14px;border-radius:14px}
+.apiPath code{overflow-wrap:anywhere;flex:1;font-size:14px}
+.apiPath button{padding:11px 18px}
+.apiFields{display:grid;grid-template-columns:minmax(80px,1fr) minmax(0,5fr) auto;gap:10px;align-items:end;margin:14px 0}
+.apiFields label{padding:0;font:13px Roboto,Arial,sans-serif;cursor:default;border:0;color:#315460}
+.apiFields input{margin-top:6px;border:1px solid #84afb6;border-radius:9px;padding:10px;width:100%;color:var(--ink);font:14px Consolas,monospace}
+.apiFields input[readonly]{background:#f4f8fa;border-color:#dbe9ec}
+.apiTools,.apiFields button,.apiTools button{font-size:13px}
+.apiTools button,.apiFields button,#runHeader .suiteCards button{color:#006773;background:#e2f5f6}
+.apiTools button,.apiFields button{padding:10px 12px}
+.apiTools{justify-content:flex-start;gap:6px}
+.apiTools span{margin-right:auto}
+.apiResponse{border-top:1px solid var(--rule);margin-top:20px;padding:15px 0 0}
+.apiInfo,.apiNav{flex-wrap:wrap;gap:8px}
+.apiInfo strong{font:600 13px Consolas,monospace;padding:5px 9px;border-radius:8px;background:#def6ec}
+.apiInfo span{font-size:13px;color:#46626c;margin-left:auto}
+.apiNav{margin:12px 0;gap:2px}
+.apiNav button{position:relative;padding:9px 12px;font-size:13px}
+.apiNav button[aria-pressed=true]{color:#006471;background:#e9f9fa}
+.apiNav button[aria-pressed=true]:after{content:'';height:3px;position:absolute;bottom:0;left:12px;right:12px;background:#0094a1;border-radius:4px}
+.apiResponse pre{background:#0b3344;color:#c6fdff;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:300px;padding:16px;border-radius:13px;font:14px/1.6 Consolas,monospace;margin:10px 0}
+.apiResponse table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:14px}
+.apiResponse td,.apiResponse th{border-bottom:1px solid var(--rule);padding:10px 6px;text-align:left;overflow-wrap:anywhere}
+.apiResponse .match{color:#00634e}
+.apiResponse .mismatch{background:#ffefeb;color:#972827}
+.apiFlow>summary{cursor:pointer;color:#006471;font-weight:600}
+#booking .apiNote{font-size:13px;color:#45616c;margin:12px 0}
+#suites{margin-top:20px}
+.suiteCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+#runHeader .suiteCards button{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:17px;border-radius:14px}
+#runHeader .suiteCards button:hover{background:#c9f4f6}
+.suiteCards span{font-size:21px}
+.runBar.other b{min-height:25px}
+.runBar.live b{min-height:30px}
+#runChart:has(>.cta){background:none}
+@media(max-width:850px){
+  .apiGrid{grid-template-columns:minmax(0,1fr)}
+  .apiMenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+  .apiMenu small{display:none}
+  .apiMenu button{gap:7px;padding:8px;font-size:13px}
+  .apiMenu button b{font-size:11px}
+  .apiFields{grid-template-columns:80px minmax(0,1fr)}
+  .apiFields button{grid-column:2;justify-self:end}
+}
+@media(max-width:550px){
+  .apiMenu button{display:grid;gap:1px;align-content:start}
+  .switches button,.apiNav button{font-size:12px;padding:8px}
+  .apiPath{gap:7px;flex-wrap:wrap;padding:9px}
+  .apiPath code{font-size:12px;flex-basis:130px}
+  .apiPath button{flex-grow:1;padding:9px}
+  .apiFields{grid-template-columns:minmax(0,1fr)}
+  .apiFields button{grid-column:1}
+  .apiGrid{gap:10px}
+  .apiResponse table{font-size:12px}
+  .apiResponse td,.apiResponse th{padding:8px 3px}
+  .apiPanel{padding:12px}
+  .apiFields input{font-size:16px}
+  #booking .apiFields input[readonly]{font-size:13px}
+}
+.apiTools label{display:flex;align-items:center;gap:6px;padding:0;border:0}
+.apiTools select{padding:9px;font:inherit;border:1px solid #84afb6;border-radius:9px;color:var(--ink);background:white}
+.apiPanel,.apiResponse{min-width:0}
+.apiResponse table{font-variant-numeric:tabular-nums}
+@media(max-width:550px){.apiNav button{padding:8px 5px}.apiInfo span{margin-left:0}}

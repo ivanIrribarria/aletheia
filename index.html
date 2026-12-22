@@ -45,7 +45,8 @@
 <article aria-live="polite"><div><small id="topic"></small><h3></h3><div id="tools"></div></div><div><p id="method"></p><strong data-t="Criterio de aceptación|Acceptance criterion"></strong><p id="criterion"></p></div></article>
 </section>
 <section id="ci"><div class="heading"><h2 data-t="Estado de las pruebas|Test status"></h2><small>GitHub Actions · Booking API</small></div>
-<div id="activity"><div class="activityHead"><strong role="status"></strong><button type="button" data-t="Actualizar|Refresh"></button></div><small data-t="Duración total por ejecución · Más reciente a la derecha|Total run time · Newest on the right"></small><div id="runChart"></div><div id="legend"></div><div id="checked"></div></div>
+<div id="suites" class="switches"></div>
+<div id="activity"><div class="activityHead"><strong role="status"></strong><button type="button" data-t="Actualizar|Refresh"></button></div><small id="chartLabel"></small><div id="runChart"></div><div id="legend"></div><div id="checked"></div></div>
 <div id="runDetail" hidden>
 <div id="runHeader"></div>
 <div id="cases"></div>
@@ -55,7 +56,7 @@
 </section>
 <section id="projects"><div class="heading"><h2 data-t="Proyectos|Projects"></h2><small data-t="02 / Desarrollo|02 / Development"></small></div>
 <div class="cards">
-<div><small>Java 21 · PostgreSQL</small><h3>Aletheia Booking</h3><p data-t="La API bloquea la fila del evento para evitar sobreventas y reconoce los reintentos por su clave de idempotencia.|The API locks the event row to prevent overselling and recognizes retries by their idempotency key."></p><a href="#ci" data-t="Ver resultados ↑|View results ↑"></a></div>
+<div><small>Java 21 · PostgreSQL</small><h3>Aletheia Booking</h3><p data-t="La API bloquea la fila del evento para evitar sobreventas y reconoce los reintentos por su clave de idempotencia.|The API locks the event row to prevent overselling and recognizes retries by their idempotency key."></p><a href="#ci" data-suite="1" data-t="Ver resultados ↑|View results ↑"></a></div>
 <div><small>AI engineering</small><h3>Trace AI</h3><p data-t="MiniLM clasifica fallos en tu navegador. Contrasta su hipótesis con las líneas del registro y mide cuándo conviene pedir una revisión.|MiniLM classifies failures in your browser. Compare its hypothesis with the log and measure when to request a review."></p><a href="#ai" data-index="7" data-t="Probar Trace AI ↗|Try Trace AI ↗"></a></div></div></section>
 <section id="release"><div class="heading"><h2 data-t="¿Publicamos?|Ready to ship?"></h2><small>03 / QA Lead</small></div>
 <p data-t="Simula una revisión de entrega. Marca únicamente las comprobaciones que tienen evidencia.|Simulate a release review. Check only the items backed by evidence."></p>

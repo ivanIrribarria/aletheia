@@ -8,6 +8,7 @@ Open `index.html` or run `npm ci` and `npm run build` to compile the OpenAPI res
 
 [Portfolio](https://aletheia-qa.pages.dev/) · [Profile](https://aletheia-qa.pages.dev/cv?lang=en) · [English CV](https://aletheia-qa.pages.dev/cv-en.pdf) · [CV en español](https://aletheia-qa.pages.dev/cv-es.pdf)
 
+- [Backend](https://aletheia-qa.pages.dev/#backend) lets visitors inspect eight examples, change the event ID, key and expected HTTP status, and send repeat requests against in-memory state. Switching cases resets this state. No visitor request is sent to the booking service.
 - [Contracts](https://aletheia-qa.pages.dev/#contracts) checks HTTP response bodies against the five OpenAPI schemas using standalone Ajv validators.
 - [Performance](https://aletheia-qa.pages.dev/#performance-lab) separates a deterministic queue model from a real k6 run on the runner's loopback interface. The script runs 4 virtual users, 25 iterations each, one booking and one retry per iteration.
 - [Trace AI](https://aletheia-qa.pages.dev/#ai) runs a quantized all-MiniLM-L6-v2 encoder in an opt-in Web Worker via ONNX Runtime Web. Serve the built directory over localhost or HTTPS for the model. The manual review also works from a local file.
@@ -22,7 +23,9 @@ Model source and licenses are listed in [NOTICE](trace/NOTICE.txt). The static b
 
 ## Test evidence
 
-The [Booking guide](https://aletheia-qa.pages.dev/#backend) shows one verified sample per HTTP scenario, using the first repetition for concurrency tests. The evidence steps carry only generated test UUIDs and four status/duration pairs in milliseconds (contract, two submissions, replay or third rejection). The page reconstructs the checked fields from these values and the test fixtures. Concurrent requests appear in submission order. Local replay does not contact the service.
+The [Booking guide](https://aletheia-qa.pages.dev/#backend) shows one verified sample per HTTP scenario, using the first repetition for concurrency tests. The evidence steps carry only generated test UUIDs and four status/duration pairs in milliseconds (contract, two submissions, replay or third rejection). When available, the build embeds the first archived exchanges for each scenario. The page labels fields reconstructed from the verified summaries when no archive is present. Concurrent requests appear in submission order. Local replay does not contact the service.
+
+Suite filters separate functional JUnit cases, the dedicated OpenAPI negative test and k6 measurements from the same CI workflow. Trace AI displays up to ten local four-example evaluations in memory, without storing user input in the dashboard.
 
 The bilingual chart shows the last ten main runs at most, one bar per run using its latest attempt. Duration is measured from the recorded start to the last update. A selected run shows its own steps, assertions and saved exchanges. Earlier runs retain the evidence available when they ran.
 
@@ -31,6 +34,8 @@ The Booking job has read access. It exports synthetic requests using an allowlis
 The workflow extracts per-case JUnit counts (passed, failed, skipped) into the evidence job name. No raw logs or environment properties are copied. At build time, Pages reads public GitHub Actions metadata for main. If unavailable, it keeps the dated snapshot committed in `booking-report.js`. Run `node scripts/refresh.mjs` to update that snapshot locally. While the status panel is visible, the browser checks public GitHub Actions run and step metadata for main without credentials or a referrer. No input from labs is sent. The dated snapshot remains available offline or if rate limited.
 
 ## Booking service
+
+From `backend/`, run `./mvnw -Dgroups=backend test` for functional cases or `./mvnw -Dgroups=contracts test` for the negative schema test. Use `.\\mvnw.cmd` on Windows. The standard verification command includes both tags. Load testing remains a separate k6 step.
 
 The [Spring Boot lab](backend/README.md) runs HTTP integration tests against temporary PostgreSQL. With Java 21, run `cd backend` then `sh mvnw verify` or `.\mvnw.cmd verify` on Windows. The GitHub Actions workflow runs on a standard Ubuntu runner for backend changes and manual dispatches. Results are in the build log.
 

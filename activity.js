@@ -31,12 +31,16 @@ function showScope(){
     element(box,'strong',type)
     element(box,'span',t(done))
     element(box,'span',t('Pendiente · |Pending · ')+t(next))
-    if(i<3)element(box,'a',t('Ver ejecución ↓|View run ↓')).href='#ci'
+    if(i<3||i===7){
+      const link=element(box,'a',t('Ver informe ↓|View report ↓'))
+      link.href='#ci'
+      link.onclick=()=>chooseSuite(i===7?4:i+1)
+    }
   })
 }
 
 const stateNames={
-  queued:'En cola|Queued',pending:'Pendiente|Pending',waiting:'En espera|Waiting',
+  unknown:'Sin datos|No data',queued:'En cola|Queued',pending:'Pendiente|Pending',waiting:'En espera|Waiting',
   in_progress:'En curso|Running',success:'Correcto|Passed',failure:'Fallo|Failed',
   cancelled:'Cancelado|Cancelled',skipped:'Omitido|Skipped',timed_out:'Tiempo agotado|Timed out',
   completed:'Finalizado|Finished',requested:'Solicitado|Requested'
@@ -79,7 +83,12 @@ function drawSteps(run,jobs){
     list.replaceChildren()
     const steps=jobs.flatMap(job=>{
       const group=job.name.startsWith('JUnit · ')?'JUnit':job.name==='publish'?t('Archivo|Archive'):'Booking'
-      return (job.steps?.length?job.steps:[job]).map(step=>({...step,group}))
+      return (job.steps?.length?job.steps:[job]).filter(step=>{
+        if(/k6/i.test(step.name))return suite===3
+        if(/^HTTP /.test(step.name))return suite===1
+        if(suite===3&&/mvnw|report.py/.test(step.name))return false
+        return true
+      }).map(step=>({...step,group}))
     })
     const finished=steps.filter(s=>s.status==='completed').length
     element(list,'div',run.head_sha.slice(0,7)+' · '+t('Intento |Attempt ')+run.run_attempt+' · '+(steps.length?finished+'/'+steps.length+t(' pasos finalizados| steps finished'):t('Esperando pasos|Waiting for steps')))
@@ -107,39 +116,109 @@ function drawSteps(run,jobs){
       element(row,'b',labelState(step)+(duration!==null&&duration>=0?' · '+duration+' s':''))
     }
 }
+const suiteLabels=['Todas|All','Backend','Contratos|Contracts','Rendimiento|Performance','IA local|Local AI']
+let suite=0
+const modelHistory=[]
+function saveModelCheck(data){
+  const guesses=data.results.slice(1).map(r=>r.prediction)
+  const expected=[0,3,2,1]
+  const passed=guesses.filter((v,i)=>v===expected[i]).length
+  const now=new Date().toISOString(),id=(modelHistory[0]?.id||0)+1
+  modelHistory.unshift({id,run_attempt:1,run_number:id,status:'completed',conclusion:passed===4?'success':'failure',
+    updated_at:now,guesses,expected,passed,ms:data.ms})
+  modelHistory.length=Math.min(10,modelHistory.length)
+  if(suite===4)showActivity()
+}
+function chooseSuite(i,retain=false){
+  if(!retain||suite===4||i===4)monitor.selected=null
+  suite=i
+  q('#pipeline').open=false
+  showActivity()
+  if(monitor.selected){
+    const run=monitor.runs.find(r=>runKey(r)===monitor.selected)
+    if(run)loadDetail(run)
+  }
+  if(i!==4)syncActivity()
+}
+function suiteCounts(report,i){
+  return Object.entries(report?.groups||{}).filter(([key])=>i===1?bookingCases.includes(key):i===2&&key==='missingBookingIdBreaksContract')
+}
+function suiteMetric(run,i){
+  if(i===4)return {state:run.conclusion,label:run.passed+'/4',value:run.passed/4}
+  if(!i)return {state:run.conclusion,label:duration(run)+' s',value:duration(run)}
+  let report
+  try{report=liveReport(run,run.jobs||[])}catch{}
+  const counts=suiteCounts(report,i)
+  if(counts.length){
+    const [pass,fail,skip]=counts.reduce((sum,[,arr])=>sum.map((n,k)=>n+arr[k]),[0,0,0])
+    if(pass+fail+skip)return {state:fail?'failure':skip?'skipped':'success',label:pass+'/'+(pass+fail+skip),value:pass/(pass+fail+skip)}
+  }
+  if(i===3&&report?.k6){
+    const {times,failed,errors}=report.k6
+    return {state:times[2]>=300||failed||errors?'failure':'success',label:times[2].toLocaleString(lang?'en':'es'),value:times[2]}
+  }
+  return {state:'unknown',label:'—',value:0}
+}
+function modelDetail(head,run){
+  element(head,'small','MiniLM · '+runDate(run))
+  element(head,'h3',run.passed+'/4 · '+run.ms+' ms')
+  element(head,'p',t('Cuatro trazas de ejemplo. El tiempo incluye el análisis de la traza introducida. Solo se guardan las predicciones de los ejemplos durante esta sesión.|Four sample logs. Timing includes the submitted log. Only sample predictions are kept for this session.'))
+  const names=['Clave duplicada|Duplicate key','Conexión interrumpida|Connection lost','Sin plazas|Sold out','Revisión humana|Human review']
+  run.guesses.forEach((v,i)=>element(head,'p',(v===run.expected[i]?'✓ ':'× ')+['23505','HTTP 500','SOLD_OUT','08006'][i]+' · '+t(names[v])+t(' · Esperado | · Expected ')+t(names[run.expected[i]])))
+}
+function renderSuites(){
+  const tabs=q('#suites')
+  const active=tabs.contains(document.activeElement)
+  tabs.replaceChildren()
+  suiteLabels.forEach((name,i)=>{
+    const b=element(tabs,'button',t(name))
+    b.setAttribute('aria-pressed',String(i===suite))
+    b.onclick=()=>chooseSuite(i)
+    if(active&&suite===i)b.focus({preventScroll:true})
+  })
+  q('#ci .heading small').textContent=suite===4?t('MiniLM · En tu navegador|MiniLM · In your browser'):'GitHub Actions · Booking API'
+  q('#chartLabel').textContent=t(['Duración total por ejecución · Más reciente a la derecha|Total run time · Newest on the right','Pruebas funcionales superadas · REST Assured|Functional tests passed · REST Assured','Pruebas de contrato superadas · OpenAPI|Contract tests passed · OpenAPI','Latencia p95 en ms · Objetivo inferior a 300 ms|p95 latency in ms · Target below 300 ms','Aciertos de MiniLM · Sesión actual|MiniLM correct answers · This session'][suite])
+}
+document.querySelectorAll('[data-suite]').forEach(a=>a.onclick=()=>chooseSuite(Number(a.dataset.suite)))
 function showActivity(){
   if(!q('#runChart'))return
-  const s=monitor,runs=s.runs,button=q('.activityHead button')
+  renderSuites()
+  const s=monitor,runs=suite===4?modelHistory:s.runs,button=q('.activityHead button')
+  button.hidden=suite===4
   button.disabled=s.busy||Date.now()<s.retry
   button.onclick=()=>syncActivity(true)
   const title=q('.activityHead strong')
-  const good=runs.filter(r=>r.conclusion==='success').length
-  title.textContent=runs.length?good+' / '+runs.length+t(' ejecuciones correctas| successful runs'):t('Sin historial disponible|No history available')
-  const chart=q('#runChart'),max=Math.max(1,...runs.map(duration))
+  const metrics=runs.map(r=>suiteMetric(r,suite))
+  const good=metrics.filter((m,i)=>m.state==='success'&&runs[i].status==='completed').length
+  const available=metrics.filter((m,i)=>m.state!=='unknown'&&runs[i].status==='completed').length
+  title.textContent=available?good+' / '+available+t(' ejecuciones correctas| successful runs'):t('Sin historial disponible|No history available')
+  const chart=q('#runChart'),max=Math.max(1,...metrics.map(m=>m.value))
   const focus=document.activeElement?.dataset.run
   const offset=chart.scrollLeft
   chart.replaceChildren()
+  if(suite===4&&!runs.length)element(chart,'a',t('Ejecuta Trace AI para ver tus resultados aquí ↑|Run Trace AI to see your results here ↑'),'cta').href='#ai'
   for(const run of [...runs].reverse()){
+    const metric=metrics[runs.indexOf(run)]
     const key=runKey(run),active=run.status!=='completed'
-    const state=active?'live':run.conclusion==='success'?'ok':['failure','timed_out'].includes(run.conclusion)?'bad':'other'
+    const state=active?'live':metric.state==='success'?'ok':['failure','timed_out'].includes(metric.state)?'bad':'other'
     const bar=element(chart,'button','','runBar '+state)
     bar.dataset.run=key
     bar.setAttribute('aria-pressed',String(s.selected===key))
     bar.setAttribute('aria-controls','runDetail')
-    const time=active?'…':duration(run)+' s'
-    bar.title='#'+run.run_number+' · '+runDate(run)+' · '+labelState(run)+' · '+time
+    const time=active?'…':metric.label
+    bar.title='#'+run.run_number+' · '+runDate(run)+' · '+(active?labelState(run):labelState({status:metric.state}))+' · '+time
     bar.setAttribute('aria-label',bar.title)
     element(bar,'span',time)
     const track=element(bar,'div')
     const fill=element(track,'b',({ok:'✓',bad:'×',live:'…',other:'–'})[state])
-    fill.style.height=(active?100:100*duration(run)/max)+'%'
+    fill.style.height=(active?100:100*metric.value/max)+'%'
     element(bar,'span','#'+run.run_number)
     bar.onclick=()=>{
       s.selected=s.selected===key?null:key
       q('#pipeline').open=false
       showActivity()
       if(s.selected){
-        loadDetail(run)
+        if(suite!==4)loadDetail(run)
         if(q('#runHeader').getBoundingClientRect().top>innerHeight-150)q('#runHeader').scrollIntoView({block:'center'})
       }
     }
@@ -148,17 +227,17 @@ function showActivity(){
   chart.scrollLeft=focus||s.selected?offset:chart.scrollWidth
   const legend=q('#legend')
   legend.replaceChildren()
-  for(const [cls,text] of [['ok','Correcta|Passed'],['bad','Fallida|Failed'],['live','En curso|Running'],['other','Otras|Other']])
+  for(const [cls,text] of [['ok','Correcta|Passed'],['bad','Fallida|Failed'],['live','En curso|Running'],['other','Sin datos u omitida|Missing or skipped']])
     element(legend,'span',t(text),cls)
   element(legend,'b',t('Selecciona una barra para ver el informe.|Select a bar to inspect the report.'))
-  q('#checked').textContent=s.error?t('Sin conexión con CI · Historial guardado|CI unavailable · Saved history'):
+  q('#checked').textContent=suite===4?t('Sesión local · Se borra al recargar|Local session · Cleared on reload'):s.error?(Date.now()<s.retry?t('Actualización limitada por GitHub · Historial guardado|GitHub rate limit · Saved history'):t('Sin conexión con CI · Historial guardado|CI unavailable · Saved history')):
     s.busy?t('Actualizando…|Refreshing…'):s.last?t('Consultado a las |Checked at ')+new Date(s.last).toLocaleTimeString(lang?'en-GB':'es-ES'):
     t('Historial guardado|Saved history')
   drawDetail()
 }
 async function loadDetail(run){
   const key=runKey(run),s=monitor
-  if(s.loading.has(key)||s.archives.has(key))return
+  if(s.loading.has(key)||s.archives.has(key)||(suite===0&&run.jobs))return
   s.failed.delete(key)
   s.loading.add(key)
   try{
@@ -177,7 +256,7 @@ async function loadDetail(run){
 }
 async function syncActivity(force=false){
   const s=monitor
-  if(s.busy||document.hidden||Date.now()<s.retry||(!force&&(!s.visible||Date.now()<s.next)))return
+  if(suite===4||s.busy||document.hidden||Date.now()<s.retry||(!force&&(!s.visible||Date.now()<s.next)))return
   s.busy=true
   q('.activityHead button').disabled=true
   try{
@@ -196,6 +275,7 @@ async function syncActivity(force=false){
     if(latest.status==='completed'&&latest.jobs){
       const report=liveReport(latest,latest.jobs)
       if(report){
+        if(currentReport.id===report.id&&currentReport.attempt===report.attempt)report.exchanges=currentReport.exchanges
         currentReport=report
         if(index===0&&typeof updateBookingSample==='function')updateBookingSample()
         if(index===2&&q('#advanced .real'))measured(q('#advanced .real'))
@@ -205,8 +285,9 @@ async function syncActivity(force=false){
     s.last=Date.now()
     s.error=false
     const chosen=runs.find(r=>runKey(r)===s.selected)
+    if(suite===4)return
     if(!chosen)s.selected=null
-    else if(!s.archives.has(s.selected)&&chosen.jobs?.some(j=>j.name==='publish'&&j.conclusion==='success'))loadDetail(chosen)
+    else if(suite!==0&&!s.archives.has(s.selected)&&chosen.jobs?.some(j=>j.name==='publish'&&j.conclusion==='success'))loadDetail(chosen)
   }catch{s.error=true}
   finally{
     s.busy=false
@@ -292,37 +373,53 @@ function pageRequests(root,archive,name){
   move(0)
 }
 function drawDetail(){
-  const s=monitor,key=s.selected,run=s.runs.find(r=>runKey(r)===key)
+  const s=monitor,key=s.selected,run=(suite===4?modelHistory:s.runs).find(r=>runKey(r)===key)
   const box=q('#runDetail')
   box.hidden=!run
   if(!run)return
   const archive=s.archives.get(key)
-  const stamp=[key,lang,run.status,run.conclusion,run.jobs?.length,!!archive,s.failed.has(key),s.loading.has(key)].join('/')
+  const stamp=[suite,key,lang,run.status,run.conclusion,run.jobs?.length,!!archive,s.failed.has(key),s.loading.has(key)].join('/')
   if(run.status==='completed'&&box.dataset.stamp===stamp)return
   const open=box.dataset.key===key?[...box.querySelectorAll('details.case[open]')].map(d=>d.dataset.test):[]
   box.dataset.key=key
   box.dataset.stamp=stamp
   const head=q('#runHeader'),cases=q('#cases'),perf=q('#performance')
   for(const el of [head,cases,perf])el.replaceChildren()
+  q('#pipeline').hidden=suite===4
+  perf.hidden=true
+  if(suite===4)return modelDetail(head,run)
   element(head,'small',runDate(run)+' · '+run.head_sha.slice(0,7)+' · '+t('Intento |Attempt ')+run.run_attempt)
-  element(head,'h3','#'+run.run_number+' · '+labelState(run))
+  element(head,'h3','#'+run.run_number+' · '+t(suiteLabels[suite])+' · '+(run.status==='completed'?labelState({status:suiteMetric(run,suite).state}):labelState(run)))
   const jobs=run.jobs||[]
   drawSteps(run,jobs)
   let report
   try{report=liveReport(run,jobs)}catch{}
-  const counts=Object.entries(report?.groups||{})
+  if(!suite){
+    element(head,'p',t('Elige una suite para ver qué se probó en esta ejecución.|Choose a suite to inspect this run.'))
+    const cards=element(head,'div','','suiteCards')
+    for(const i of [1,2,3]){
+      const metric=suiteMetric(run,i)
+      const b=element(cards,'button')
+      element(b,'b',t(suiteLabels[i])+' →')
+      element(b,'span',i===3?labelState({status:metric.state}):metric.label)
+      b.onclick=()=>chooseSuite(i,true)
+    }
+    return
+  }
+  const counts=suiteCounts(report,suite)
   const [passed,failed,skipped]=counts.reduce((sum,[,arr])=>sum.map((n,i)=>n+arr[i]),[0,0,0])
   if(counts.length)element(head,'b','JUnit · '+passed+'/'+(passed+failed+skipped)+t(' superadas · | passed · ')+failed+t(' fallidas · | failed · ')+skipped+t(' omitidas| skipped'))
   if(archive){
-    const total=[...Object.values(archive.cases),...Object.values(archive.pairs)].reduce((sum,list)=>sum+list.length,0)
-    element(head,'span',' · '+total+t(' peticiones guardadas| saved requests'))
+    const total=(suite===3?Object.values(archive.pairs):Object.entries(archive.cases).filter(([id])=>counts.some(([name])=>id.startsWith(name+'-'))).map(([,list])=>list)).reduce((sum,list)=>sum+list.length,0)
+    if(total)element(head,'span',(counts.length?' · ':'')+total+t(total===1?' petición guardada| saved request':' peticiones guardadas| saved requests'))
   }
   if(s.failed.has(key)){
     element(head,'p',t('No se pudo cargar todo el detalle.|Some details could not be loaded.'))
     element(head,'button',t('Reintentar|Retry')).onclick=()=>loadDetail(run)
   }else if(s.loading.has(key))element(head,'p',t('Cargando peticiones…|Loading requests…'))
   else if(run.status!=='completed')element(head,'p',t('En curso. Los resultados se publican al finalizar.|In progress. Results appear when the run finishes.'))
-  else if(!counts.length)element(head,'p',t('Esta ejecución no publicó resultados de JUnit.|This run did not publish JUnit results.'))
+  else if(suite===3)element(head,'p',t(report?.k6?'El 95 % de las peticiones terminó en el tiempo indicado por p95 o menos.|95% of requests finished within the p95 time.':'Sin mediciones de carga en esta ejecución.|No load measurements in this run.'))
+  else if(!counts.length)element(head,'p',t('Sin resultados de esta suite en la ejecución.|No results for this suite in this run.'))
   else element(head,'p',archive?t('Abre un caso para consultar cada petición y sus comprobaciones. Solo se guardan campos de prueba.|Open a case to inspect requests and checks. Only test fields are saved.'):
     report.samples.length?t('Esta ejecución conserva una muestra por escenario HTTP.|This run has one sample per HTTP scenario.'):
     t('Esta ejecución conserva totales sin capturas HTTP.|This run has totals without HTTP captures.'))
@@ -339,6 +436,7 @@ function drawDetail(){
     if(archive)pageRequests(row,archive,name)
     else if(i>=0&&readBooking(report,i))bookingExchanges(row,report,i,readBooking(report,i))
   }
+  if(suite!==3)return
   perf.hidden=!report?.k6&&!archive
   if(report?.k6)measured(perf,report)
   if(archive&&Object.keys(archive.pairs).length){

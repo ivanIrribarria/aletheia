@@ -31,6 +31,7 @@ function runTrace(text,examples){
       s.ready=true
       s.busy=false
       s.result={...data,text}
+      if(typeof saveModelCheck==='function')saveModelCheck(data)
       s.render()
     }
     s.worker.postMessage({logs:[text,...examples]})

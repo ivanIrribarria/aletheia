@@ -101,9 +101,12 @@ class BookingTest {
         }
     }
 
+    @Tag("backend")
     @RepeatedTest(5) void lastSeat(RepetitionInfo repetition) throws Exception {race(false, repetition);}
+    @Tag("backend")
     @RepeatedTest(5) void simultaneousRetry(RepetitionInfo repetition) throws Exception {race(true, repetition);}
 
+    @Tag("backend")
     @Test void rejectsBadRequests() throws Exception {
         String key = UUID.randomUUID().toString();
         Response missing = post(1,null), invalid = post(1,"invalid"), unknown = post(99,key);
@@ -114,6 +117,7 @@ class BookingTest {
         record("rejectsBadRequests", key, "", "", spec, missing, invalid, unknown);
     }
 
+    @Tag("contracts")
     @Test void missingBookingIdBreaksContract() {
         assertThat(schema(201).validate(mapper.createObjectNode().put("eventId",1))).isNotEmpty();
     }

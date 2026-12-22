@@ -1,6 +1,5 @@
 // The CI sample contains only test UUIDs and four HTTP status/duration pairs.
 const bookingCases=['lastSeat','simultaneousRetry','rejectsBadRequests']
-const bookingView={case:0,local:false}
 function readBooking(report,i){
   const prefix='HTTP '+bookingCases[i]+' · '
   const name=report.samples?.find(s=>s.startsWith(prefix))
@@ -30,35 +29,204 @@ function localBooking(i){
   const codes=i===2?[200,book(null),book('invalid'),book(a,99)]:[200,book(a),book(b),book(a)]
   return {a,b,id:saved.get(a),second:saved.get(b),codes,count:saved.size}
 }
+// The collection uses the same four requests as each BookingTest fixture.
+const collection=[
+  [0,'Crear reserva|Create booking',201,'Con una plaza libre, la primera solicitud válida recibe un identificador de reserva.|With one seat left, the first valid request gets a booking ID.'],
+  [0,'Reintentar reserva|Retry booking',200,'Repetir la clave de la reserva ganadora debe devolver el mismo identificador, incluso sin plazas libres.|Reusing the winning key should return the same ID even when no seats remain.'],
+  [0,'Última plaza|Last seat',409,'Dos personas compiten por una plaza. Rechazar la segunda solicitud evita la sobreventa.|Two people compete for one seat. Rejecting the second request prevents overselling.'],
+  [1,'Doble envío|Double submission',200,'Dos envíos simultáneos con la misma clave deben producir una única reserva. Aquí ves la respuesta reutilizada.|Concurrent requests sharing a key should create one booking. This is the reused response.'],
+  [2,'Sin clave|Missing key',400,'Sin clave, la API no puede reconocer reintentos y debe rechazar la petición.|Without a key the API cannot recognise retries and must reject the request.'],
+  [2,'Clave incorrecta|Invalid key',400,'La clave debe tener formato UUID.|The key must be a UUID.'],
+  [2,'Evento inexistente|Unknown event',404,'Una clave válida no permite reservar en un evento que no existe.|A valid key cannot book an unknown event.'],
+  [0,'Leer OpenAPI|Read OpenAPI',200,'Antes de cada prueba, JUnit consulta el contrato que describe las respuestas de la API.|Before each test JUnit fetches the contract describing the API responses.']
+]
+const apiView={item:0,tab:0,local:false}
+const isUUID=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value)
+function selectRequest(n,local){
+  const [scenario,,expected]=collection[n]
+  const trace=local?localBooking(scenario):readBooking(currentReport,scenario)
+  if(!trace)return null
+  const created=trace.codes.indexOf(201)
+  const winner=created===1?trace.a:trace.b
+  const pos=[created,3,created===1?2:1,created===1?2:1,1,2,3,0][n]
+  const key=[winner,winner,created===1?trace.b:trace.a,winner,'','invalid',trace.a,''][n]
+  const event=n===6?'99':'1'
+  const code=trace.codes[pos]
+  const error={400:'INVALID_KEY',409:'SOLD_OUT',404:'EVENT_NOT_FOUND'}
+  const body=n===7?bookingSpec:error[code]?{code:error[code]}:{bookingId:trace.id,eventId:1}
+  const records=local?null:currentReport.exchanges?.[bookingCases[scenario]+'-1']
+  const raw=records?.find(([target,k,status])=>target===Number(n===7?0:event)&&(k??'')===key&&status===code)
+  return {event,key,expected,code,body:raw&&n!==7?raw[4]:body,mime:raw?(raw[5]?'application/json':'—'):null,
+    ms:raw?raw[3]:trace.times?.[pos],original:trace.id,captured:!!raw&&n!==7}
+}
+function prepareRequest(n,local){
+  const sample=selectRequest(n,local)
+  if(!sample)return prepareRequest(n,true)
+  const occupied=[1,2,3].includes(n)
+  Object.assign(apiView,{...sample,item:n,local,dirty:false,capacity:1,used:new Map(),report:currentReport.id+'-'+currentReport.attempt})
+  if(local&&occupied)apiView.used.set(n===2?crypto.randomUUID():sample.key,sample.original)
+  if(local){apiView.body=null;apiView.code=null}
+}
+function sendLocal(){
+  const v=apiView,key=v.key.toLowerCase()
+  if(v.item===7){v.code=200;v.body=bookingSpec}
+  else{
+    v.before=v.used.size
+    v.original=v.used.get(key)
+    v.code=!isUUID(key)?400:v.event!=='1'?404:v.used.has(key)?200:v.used.size>=v.capacity?409:201
+    if(v.code===201)v.used.set(key,crypto.randomUUID())
+    const error={400:'INVALID_KEY',409:'SOLD_OUT',404:'EVENT_NOT_FOUND'}[v.code]
+    v.body=error?{code:error}:{bookingId:v.used.get(key),eventId:Number(v.event)}
+  }
+  v.dirty=false
+}
+function requestChecks(v){
+  const checks=[['Estado HTTP|HTTP status',v.expected,v.code]]
+  if(v.item===7)checks.push(['Versión OpenAPI|OpenAPI version','3.1.0',v.body.openapi])
+  else{
+    if(v.mime)checks.push(['Content-Type','application/json',v.mime])
+    if(v.expected>=400)checks.push(['code',{400:'INVALID_KEY',409:'SOLD_OUT',404:'EVENT_NOT_FOUND'}[v.expected],v.body.code])
+    else{
+      checks.push(['bookingId','UUID',isUUID(v.body.bookingId)?'UUID':v.body.bookingId],['eventId',1,v.body.eventId])
+      if(v.expected===200)checks.push(['Misma reserva|Same booking',v.original,v.body.bookingId])
+    }
+    if(v.local)checks.push(['Reservas en memoria|Bookings in memory',v.before+Number(v.expected===201),v.used.size])
+  }
+  return checks
+}
 function updateBookingSample(){
-  if(!bookingView.local&&q('#booking')?.dataset.report!==currentReport.id+'-'+currentReport.attempt)bookingGuide()
+  if(!apiView.local&&apiView.report!==currentReport.id+'-'+currentReport.attempt)bookingGuide()
 }
 function bookingGuide(){
-  const root=q('#booking'),i=bookingView.case
-  const report=typeof currentReport==='undefined'?bookingReport:currentReport
-  const sample=readBooking(report,i)
-  const local=bookingView.local||i===3||!sample
-  const trace=local?localBooking(i):sample
-  const two=i===3
-  root.dataset.report=report.id+'-'+report.attempt
+  const root=q('#booking'),v=apiView
+  if(!v.report||(!v.local&&v.report!==currentReport.id+'-'+currentReport.attempt))prepareRequest(v.item,false)
+  const [scenario,name,,guide]=collection[v.item],get=v.item===7
   root.replaceChildren()
-  element(root,'small',t('Guía de Backend · Reservas|Backend guide · Bookings'))
-  const top=element(root,'div','','inputs')
-  picker(top,'Escenario|Scenario',[
-    'Dos personas, una plaza|Two people, one seat',
-    'Una persona pulsa dos veces|One person taps twice',
-    'Peticiones incorrectas|Invalid requests',
-    'Dos plazas disponibles · Simulación|Two seats available · Simulation'
-  ],i,n=>{bookingView.case=n;bookingView.local=false;bookingGuide();q('#booking select').focus({preventScroll:true})})
-  function mode(label,value){
-    const button=element(top,'button',t(label))
-    button.setAttribute('aria-pressed',String(value===local))
-    button.onclick=()=>{bookingView.local=value;bookingGuide();q('#booking [aria-pressed=true]').focus({preventScroll:true})}
+  function btn(parent,text,fn,active){
+    const button=element(parent,'button',t(text))
+    button.onclick=fn
+    if(active!==undefined)button.setAttribute('aria-pressed',String(active))
     return button
   }
-  if(sample)mode('Prueba real|Real test',false)
-  mode(local?'▶ Repetir simulación|▶ Replay simulation':'▶ Simular aquí|▶ Simulate here',true)
-  bookingExchanges(root,report,i,trace,local)
+  function change(n,local){
+    prepareRequest(n,local)
+    v.tab=0
+    bookingGuide()
+  }
+  const header=element(root,'div','','apiHead')
+  element(header,'b','Aletheia Booking')
+  const modes=element(header,'div','','switches')
+  btn(modes,'Captura de CI|CI capture',()=>change(v.item,false),!v.local).disabled=!readBooking(currentReport,scenario)
+  btn(modes,'Simular aquí|Simulate here',()=>change(v.item,true),v.local)
+  const grid=element(root,'div','','apiGrid'),menu=element(grid,'div','','apiMenu')
+  const groups={0:'Reservas|Bookings',2:'Concurrencia|Concurrency',4:'Validaciones|Validation',7:'Especificación|Specification'}
+  collection.forEach(([,title],n)=>{
+    if(groups[n])element(menu,'small',t(groups[n]))
+    const item=btn(menu,'',()=>{
+      change(n,v.local)
+      q('.apiMenu [aria-pressed=true]').focus({preventScroll:true})
+    },v.item===n)
+    element(item,'b',n===7?'GET':'POST')
+    element(item,'span',t(title))
+  })
+  const panel=element(grid,'div','','apiPanel')
+  const caption=v.local?'Simulación local · Sin conexión a la API|Local simulation · No API connection':
+    'JUnit · '+currentReport.date.slice(0,10)+' · '+t('Muestra verificada|Verified sample')
+  element(panel,'small',t(caption))
+  element(panel,'h4',t(name))
+  element(panel,'p',t(guide))
+  const path=element(panel,'div','','apiPath')
+  element(path,'b',get?'GET':'POST')
+  const endpoint=element(path,'code')
+  function setPath(){endpoint.textContent=get?'/openapi.json':'/events/'+(v.event||'{eventId}')+'/bookings'}
+  setPath()
+  const send=btn(path,v.local?'Enviar ▷|Send ▷':'Probar ↗|Try ↗',()=>{
+    if(!v.local)change(v.item,true)
+    else {sendLocal();v.tab=0;bookingGuide();q('.apiPath button').focus({preventScroll:true})}
+  })
+  const response=element(panel,'div','','apiResponse')
+  if(!get){
+    send.disabled=!/^[1-9][0-9]{0,7}$/.test(v.event)
+    const fields=element(panel,'div','','apiFields')
+    panel.insertBefore(fields,response)
+    function field(title,k){
+      const label=element(fields,'label',title)
+      const input=element(label,'input')
+      input.value=v[k]
+      input.readOnly=!v.local
+      input.spellcheck=false
+      input.autocomplete='off'
+      input.placeholder=t('Ausente|Missing')
+      input.maxLength=k==='event'?8:64
+      input.oninput=()=>{
+        v[k]=input.value
+        v.dirty=true
+        setPath()
+        send.disabled=!/^[1-9][0-9]{0,7}$/.test(v.event)
+        renderResult()
+      }
+      return input
+    }
+    field('eventId','event').inputMode='numeric'
+    const key=field('Idempotency-Key','key')
+    if(v.local)btn(fields,'Nueva clave|New key',()=>{key.value=crypto.randomUUID();key.dispatchEvent(new Event('input'))})
+  }
+  if(v.local){
+    const toolbar=element(panel,'div','','apiTools')
+    panel.insertBefore(toolbar,response)
+    if(!get){
+      const statuses=[201,200,400,404,409]
+      picker(toolbar,'HTTP esperado|Expected HTTP',statuses,statuses.indexOf(v.expected),n=>{
+        v.expected=statuses[n]
+        renderResult()
+      })
+      element(toolbar,'span',t('Plazas libres |Available seats ')+(v.capacity-v.used.size)+' / '+v.capacity)
+      btn(toolbar,'Preparar 2 plazas|Set up 2 seats',()=>{prepareRequest(v.item,true);v.capacity=2;v.expected=201;v.used.clear();bookingGuide()})
+    }
+    btn(toolbar,'Restablecer|Reset',()=>change(v.item,true))
+  }
+  function renderResult(){
+    response.replaceChildren()
+    const info=element(response,'div','','apiInfo')
+    const dirty=v.dirty||!v.code
+    const checks=dirty?[]:requestChecks(v)
+    const good=checks.filter(([,a,b])=>a===b).length
+    element(info,'b',t('Respuesta|Response'))
+    if(!dirty){
+      element(info,'strong',String(v.code)+' '+({200:'OK',201:'Created',400:'Bad Request',404:'Not Found',409:'Conflict'})[v.code],good===checks.length?'match':'mismatch')
+      if(!v.local)element(info,'span',v.ms+' ms')
+    }
+    const nav=element(response,'div','','apiNav')
+    ;['Cuerpo|Body','Validaciones|Checks','Petición|Request'].forEach((title,i)=>{
+      const b=btn(nav,title,()=>{v.tab=i;renderResult();response.querySelector('[aria-pressed=true]').focus({preventScroll:true})},v.tab===i)
+      if(i===1&&!dirty)b.textContent+=' · '+good+'/'+checks.length
+    })
+    if(v.tab===2){
+      element(response,'pre',(get?'GET ':'POST ')+endpoint.textContent+(get||!v.key?'':'\nIdempotency-Key: '+v.key))
+      element(response,'p',t('Esta operación no envía cuerpo.|This operation sends no request body.'))
+    }else if(dirty)element(response,'p',send.disabled?t('Usa un ID de evento entero positivo.|Enter a positive integer event ID.'):t('Pulsa Enviar para ejecutar el caso en tu navegador. Puedes editar los campos y repetirlo.|Press Send to run this case locally. Edit the fields to try it again.'))
+    else if(v.tab===0){
+      const pre=element(response,'pre',JSON.stringify(v.body,null,2))
+      pre.tabIndex=0
+    }else{
+      const table=element(response,'table')
+      const head=element(table,'tr')
+      for(const col of ['Comprobación|Check','Esperado|Expected','Recibido|Actual'])element(head,'th',t(col))
+      for(const [label,a,b] of checks){
+        const row=element(table,'tr')
+        element(row,'td',(a===b?'✓ ':'× ')+t(label),a===b?'match':'mismatch')
+        element(row,'td',String(a))
+        element(row,'td',String(b??'—'))
+      }
+    }
+  }
+  renderResult()
+  if(!v.local){
+    element(panel,'p',t(v.captured?'Datos de prueba registrados por JUnit. Abre el escenario para revisar la secuencia.|Test fields recorded by JUnit. Expand the scenario to inspect the sequence.':'Campos reconstruidos a partir de la muestra de JUnit. Abre el escenario para revisar la secuencia.|Fields reconstructed from the JUnit sample. Expand the scenario to inspect the sequence.'),'apiNote')
+    const detail=element(panel,'details','','apiFlow')
+    element(detail,'summary',t('Ver el escenario completo|View full scenario'))
+    bookingExchanges(detail,currentReport,scenario,readBooking(currentReport,scenario))
+  }
 }
 function bookingExchanges(root,report,i,trace,local=false){
   const {a,b,id,codes,times}=trace
