@@ -24,7 +24,11 @@ Model source and licenses are listed in [NOTICE](trace/NOTICE.txt). The static b
 
 The [Booking guide](https://aletheia-qa.pages.dev/#backend) shows one verified sample per HTTP scenario, using the first repetition for concurrency tests. The evidence steps carry only generated test UUIDs and four status/duration pairs in milliseconds (contract, two submissions, replay or third rejection). The page reconstructs the checked fields from these values and the test fixtures. Concurrent requests appear in submission order. Local replay does not contact the service.
 
-The read-only workflow extracts per-case JUnit counts (passed, failed, skipped) into the evidence job name. No raw logs or environment properties are copied. At build time, Pages reads public GitHub Actions metadata for main. If unavailable, it keeps the dated snapshot committed in `booking-report.js`. Run `node scripts/refresh.mjs` to update that snapshot locally. While the status panel is visible, the browser checks public GitHub Actions run and step metadata for main without credentials or a referrer. No input from labs is sent. The dated snapshot remains available offline or if rate limited.
+The bilingual chart shows the last ten main runs at most, one bar per run using its latest attempt. Duration is measured from the recorded start to the last update. A selected run shows its own steps, assertions and saved exchanges. Earlier runs retain the evidence available when they ran.
+
+The Booking job has read access. It exports synthetic requests using an allowlist of test fields. A separate main-only publish job has repository contents write permission and pushes one JSON file per run and attempt to `codex/booking-reports`. The browser fetches that file on demand, checking its run ID, attempt and revision before display. The archive covers test calls from JUnit and k6, excluding infrastructure and health checks.
+
+The workflow extracts per-case JUnit counts (passed, failed, skipped) into the evidence job name. No raw logs or environment properties are copied. At build time, Pages reads public GitHub Actions metadata for main. If unavailable, it keeps the dated snapshot committed in `booking-report.js`. Run `node scripts/refresh.mjs` to update that snapshot locally. While the status panel is visible, the browser checks public GitHub Actions run and step metadata for main without credentials or a referrer. No input from labs is sent. The dated snapshot remains available offline or if rate limited.
 
 ## Booking service
 

@@ -229,7 +229,6 @@ function translate(i){
   labels.forEach((el,j)=>el.textContent=t(checks[j]))
   select(index)
   verdict()
-  renderReport()
   if(typeof showActivity==='function')showActivity()
 }
 translate(new URLSearchParams(location.search).get('lang')==='en'?1:0)

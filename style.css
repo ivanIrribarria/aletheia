@@ -28,15 +28,15 @@ p{max-width:49ch;margin:12px 0 22px}
 .controls button,#tabs button{border:1px solid var(--rule)}
 output{text-align:center;min-width:145px}
 #tabs{flex-wrap:wrap;gap:8px;margin:22px 0}
-#demo,#evidence{padding:clamp(18px,3vw,34px);border:1px solid white;border-radius:22px;background:#ffffffa8;margin:20px 0;box-shadow:0 10px 28px #1458770b}
-#demo small,#evidence small{color:#065964}
-.inputs,#result,#evidence>div+div>div{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#demo{padding:clamp(18px,3vw,34px);border:1px solid white;border-radius:22px;background:#ffffffa8;margin:20px 0;box-shadow:0 10px 28px #1458770b}
+#demo small{color:#065964}
+.inputs,#result{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .inputs{margin-top:12px;align-items:flex-end}
 .inputs label{display:grid;gap:5px;border:0;padding:0;min-width:0;flex:1 1 270px;font-size:15px;font-weight:600}
 .inputs select{width:100%;min-width:0;font:400 16px Roboto,Arial,sans-serif;background:#f8ffff;color:var(--ink);border:1px solid #5997a4;padding:12px;border-radius:12px;height:50px}
 #result:not(:empty){border-top:1px solid var(--rule);margin-top:20px;padding-top:16px;font-size:15px}
 #result code{overflow-wrap:anywhere;min-width:0}
-#result b,#evidence a,#evidence b{color:#006877}
+#result b{color:#006877}
 #result b.failed{color:#a72933}
 #booking{margin:20px 0;padding:clamp(14px,3vw,34px);border:1px solid white;border-radius:22px;background:#ffffffbc;font-size:15px}
 #booking .inputs button{border:1px solid var(--rule);border-radius:12px;padding:12px;font-weight:600}
@@ -61,7 +61,6 @@ output{text-align:center;min-width:145px}
 .payloads pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;font:14px/1.6 Consolas,monospace}
 #booking .feedback{margin-bottom:10px}
 #booking .feedback+p{font-size:13px;color:#425b65;margin-bottom:0}
-#evidence>div+div a{font-size:13px}
 @media(max-width:680px){
 .payloads{grid-template-columns:minmax(0,1fr)}
 .exchangeBody{padding-inline:0}
@@ -69,6 +68,49 @@ output{text-align:center;min-width:145px}
 .exchange summary small{grid-column:3/5;text-align:left}
 #booking .inputs{gap:7px}
 #booking .inputs button{padding:10px;font-size:14px}
+}
+#activity>small{display:block;color:#36606e;margin-top:8px;letter-spacing:.03em}
+#runChart{display:flex;gap:clamp(4px,1vw,16px);overflow:auto;padding:14px 3px 8px;scrollbar-width:thin;background:repeating-linear-gradient(0deg,transparent 0 34px,#14627415 34px 35px) center/100% 105px no-repeat}
+#activity .ok{--tone:#007e76;--light:#42dbcc}
+#activity .bad{--tone:#af2938;--light:#fa9390}
+#activity .live{--tone:#1161ac;--light:#6fcbff}
+#activity .other{--tone:#566775;--light:#bfcdd6}
+.runBar{display:grid;grid-template-rows:auto 112px auto;gap:7px;flex:1;min-width:52px;font-weight:600;font-size:14px;padding:8px 4px;border-radius:12px;border:1px solid transparent;font-variant-numeric:tabular-nums;transition:background .15s}
+.runBar:hover,.runBar[aria-pressed=true]{background:#e2fafb;border-color:var(--tone)}
+.runBar>div{display:flex;align-items:end;justify-content:center}
+.runBar b{display:block;width:min(78%,94px);min-height:3px;padding-top:2px;color:white;background:linear-gradient(180deg,var(--tone),var(--light) 135%);border-radius:8px 8px 3px 3px;font-size:16px}
+.runBar.live b{background:repeating-linear-gradient(-45deg,#1064a9 0 8px,#2476b9 8px 16px)}
+#legend,.requestPages:not([hidden]){display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px}
+#legend{margin-top:14px}
+#legend span:before{content:'';display:inline-block;background:var(--tone);height:10px;width:10px;margin-right:6px;border-radius:3px}
+#legend b{margin-left:auto;color:#045e68}
+#runDetail{background:#ffffffbf;border:1px solid white;padding:clamp(14px,3vw,34px);border-radius:22px;font-size:15px}
+#runHeader h3{margin:8px 0 14px;font-size:30px}
+#runDetail small{color:#095964;overflow-wrap:anywhere}
+#runDetail p{max-width:83ch}
+#runDetail #performance{background:#effafa;margin:18px 0;padding:16px;border-radius:14px}
+#runDetail .case,#pipeline{border-top:1px solid var(--rule)}
+.case>summary,#pipeline>summary{cursor:pointer;padding:15px 0;font-weight:600;color:#005e69}
+.case>summary b{float:right}
+.case>summary b.failure,.exchange .unexpected{color:#aa2631}
+.case>summary:hover,#pipeline>summary:hover{color:#00818f}
+.requestPages label{border:0;display:flex;align-items:center;gap:10px}
+.requestPages select,.requestPages button,#runHeader button{font:inherit;border:1px solid var(--rule);padding:7px 12px;border-radius:9px;color:var(--ink);background:white}
+.requestPages button:disabled{opacity:.45;cursor:default}
+.requestPages span{color:#386272}
+#runDetail pre{max-height:300px;overflow:auto}
+#runDetail .exchange{font-size:14px}
+#runDetail .feedback{margin-bottom:18px}
+#pipeline{margin-top:16px}
+#steps progress{width:100%;accent-color:var(--accent)}
+@media(max-width:680px){
+#legend b{width:100%}
+#legend{gap:7px 12px;font-size:13px}
+#runChart{gap:2px}
+.runBar{font-size:12px;min-width:39px;padding:6px 0}
+#runDetail #performance{padding:10px}
+.requestPages:not([hidden]){gap:5px}
+.case>summary{font-size:14px}
 }
 #ci{margin-top:46px}
 #coverage,#activity{background:#ffffffab;border:1px solid white;box-shadow:0 10px 28px #1458770b;border-radius:18px;margin:18px 0;padding:16px clamp(14px,2.4vw,30px);font-size:15px}
@@ -93,10 +135,6 @@ output{text-align:center;min-width:145px}
 .step[data-state=in_progress]{background:#ccf7fc;padding:8px;border-radius:8px}
 .step[data-state=in_progress] b:before{content:'◉ ';color:#007785}
 @media(max-width:680px){.caseRow{grid-template-columns:1fr;gap:3px}#scope{align-items:flex-start;flex-direction:column}#scope a{margin:0}.step{font-size:13px}.activityHead strong{font-size:16px}}
-#evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px;align-items:center}
-#evidence h3{margin:12px 0}
-#evidence a{font-weight:600;text-decoration:underline;text-underline-offset:4px}
-#evidence>div+div>div{padding:12px 0;justify-content:space-between;border-bottom:1px solid var(--rule)}
 @media(max-width:480px){nav{font-size:12px;flex-wrap:wrap}#play{width:100%;justify-content:center}}
 article,.cards>div{border-radius:25px;padding:clamp(24px,4vw,58px)}
 article{background:var(--ink);color:#f3ffff;min-height:315px}

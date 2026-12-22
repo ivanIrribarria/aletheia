@@ -98,9 +98,8 @@ function bars(parent,times,goal){
     element(line,'b',ms.toLocaleString(lang?'en':'es',{maximumFractionDigits:2})+' ms')
   })
 }
-function measured(root){
+function measured(root,report=typeof currentReport==='undefined'?bookingReport:currentReport){
   root.replaceChildren()
-  const report=typeof currentReport==='undefined'?bookingReport:currentReport
   const data=report.k6
   element(root,'small',t('Medición real · k6|Measured · k6')+' · #'+report.id+' · '+report.date.slice(0,10))
   if(!data)return element(root,'p',t('Sin mediciones en esta ejecución.|No measurements in this run.'))

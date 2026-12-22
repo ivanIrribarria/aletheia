@@ -31,7 +31,20 @@ export async function refresh(file){
     }
     const samples=(job?.steps||[]).map(step=>step.name).filter(name=>/^HTTP (lastSeat|simultaneousRetry|rejectsBadRequests) · \[/.test(name))
     const data={id:current.id,attempt:current.run_attempt,sha:current.head_sha,date:current.updated_at,status:current.conclusion,groups,k6,samples}
-    await writeFile(file,'const bookingReport = '+JSON.stringify(data,null,2)+'\n')
+    const history=[]
+    for(const entry of runs.workflow_runs.filter(r=>['push','workflow_dispatch'].includes(r.event)).slice(0,10)){
+      const {id,run_attempt,run_number,head_sha,status,conclusion,run_started_at,updated_at}=entry.id===current.id?current:entry
+      const item={id,run_attempt,run_number,head_sha,status,conclusion,run_started_at,updated_at}
+      try{
+        const list=id===current.id?jobs:(await get('runs/'+id+'/attempts/'+run_attempt+'/jobs')).jobs
+        item.jobs=list.map(({name,status,conclusion,started_at,completed_at,steps})=>({
+          name,status,conclusion,started_at,completed_at,
+          steps:(steps||[]).map(({name,status,conclusion,started_at,completed_at})=>({name,status,conclusion,started_at,completed_at}))
+        }))
+      }catch{console.warn('No saved steps for run',id)}
+      history.push(item)
+    }
+    await writeFile(file,'const bookingReport = '+JSON.stringify(data,null,2)+'\nconst bookingHistory = '+JSON.stringify(history)+'\n')
     console.log('Booking API',data.id,data.status)
   }catch(e){
     console.warn('Using checked-in dated snapshot:',e.message)

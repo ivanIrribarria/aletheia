@@ -39,9 +39,7 @@ function bookingGuide(){
   const sample=readBooking(report,i)
   const local=bookingView.local||i===3||!sample
   const trace=local?localBooking(i):sample
-  const {a,b,id,codes,times}=trace
-  const invalid=i===2,retry=i===1,two=i===3
-  const winner=codes[1]===201?a:b
+  const two=i===3
   root.dataset.report=report.id+'-'+report.attempt
   root.replaceChildren()
   element(root,'small',t('Guía de Backend · Reservas|Backend guide · Bookings'))
@@ -60,13 +58,19 @@ function bookingGuide(){
   }
   if(sample)mode('Prueba real|Real test',false)
   mode(local?'▶ Repetir simulación|▶ Replay simulation':'▶ Simular aquí|▶ Simulate here',true)
+  bookingExchanges(root,report,i,trace,local)
+}
+function bookingExchanges(root,report,i,trace,local=false){
+  const {a,b,id,codes,times}=trace
+  const invalid=i===2,retry=i===1,two=i===3
+  const winner=codes[1]===201?a:b
   const summary=element(root,'div','','bookingIntro')
   const totals=report.groups[bookingCases[i]]
   const meta=local?t('Simulación local · Sin llamadas a la API|Local simulation · No API calls'):
     'JUnit · '+report.date.slice(0,10)+' · #'+report.id+' · '+t('Muestra 1|Sample 1')+
       (totals?' · '+totals[0]+'/'+totals.reduce((x,y)=>x+y,0)+t(' superadas| passed'):'')
   element(summary,'small',meta)
-  if(!sample&&!two)element(summary,'p',t('El informe disponible no incluye esta captura.|This report has no captured sample for this scenario.'))
+  if(local&&!two&&!readBooking(report,i))element(summary,'p',t('El informe disponible no incluye esta captura.|This report has no captured sample for this scenario.'))
   element(summary,'p',t([
     'Dos personas piden la última plaza a la vez. Solo una puede conseguirla. Después repetimos la petición ganadora para comprobar que recupera su reserva.',
     'La misma persona envía dos veces su solicitud. Ambas peticiones llevan la misma clave para que el sistema reconozca que se trata de una sola compra.',
