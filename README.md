@@ -62,3 +62,9 @@ For an intentional design change, use e.g. `npm run visual:update -- --grep butt
 [Visual Testing](https://aletheia-qa.pages.dev/#visual) shows a dated local run. On Windows, run `npm run visual:record` after installing the browser. The command builds the app, runs the same 12 tests in recording mode and builds again on success. Commit the reviewed files in `visual/evidence` to publish a new run. Normal comparisons and baseline updates do not publish results. A changed baseline invalidates the report until the next recording.
 
 Recording uses the same screenshot buffer for Playwright's snapshot assertion and pixelmatch. Identical decoded images reuse the baseline. A zero count means no differences above the color threshold, even if raw pixels differ. Two extra captures deliberately recolor the sample button, one per viewport. They must exceed the limit and are excluded from suite totals. The reporter requires all 16 captures at their expected dimensions. Incomplete runs or changed dimensions require checking the local failure before replacing the report.
+
+### QA Lead exercise
+
+Open the [desktop](https://aletheia-qa.pages.dev/#visual/desktop/control) or [mobile](https://aletheia-qa.pages.dev/#visual/mobile/control) control. Treat both injected color changes as proposed designs. Each decision requires a reason. The [release review](https://aletheia-qa.pages.dev/#release) includes both controls and any recorded comparisons over the pixel limit. A rejection blocks the simulated release. Outstanding reviews or unchecked manual criteria leave it pending. Completing all checks and approving all differences makes it ready for human approval.
+
+The app keeps decisions and the checklist in session storage for this report, with an in-memory fallback. Changing a decision does not change the test outcome, approve a baseline, or deploy anything.

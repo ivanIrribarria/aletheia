@@ -1,3 +1,5 @@
+import {ReviewForm} from './ReviewForm'
+import {keyFor,labels,reviewable,type Capture} from './reviews'
 import {useState,type CSSProperties} from 'react'
 import {Button,Panel,Segments} from './ui'
 import {useLocale} from './locale'
@@ -6,18 +8,13 @@ import './visual.css'
 
 declare const __VISUAL_CURRENT__:boolean
 const assets=import.meta.glob<string>(['../visual/baseline/win32/*/*.png','../visual/evidence/*.png'],{eager:true,query:'?url',import:'default'})
-const labels:Record<string,string>={
-  control:'Cambio de color|Color change',buttons:'Botón principal|Primary button',
-  disabled:'Botón deshabilitado|Disabled button',segments:'Selectores|Segments',
-  forms:'Formularios|Forms',panels:'Paneles|Panels',status:'Mensaje de error|Error message',
-  'projects-en':'Proyectos · EN|Projects · EN'
-}
 const real=run.rows.filter(row=>row.name!=='control')
 const ok=real.filter(row=>row.pixels<=run.maxDiffPixels).length
 export default function Visual(){
   const {lang,t}=useLocale()
-  const [device,setDevice]=useState('desktop')
-  const [name,setName]=useState('control')
+  const initial=run.rows.find(r=>'#visual/'+keyFor(r)===location.hash)
+  const [device,setDevice]=useState(initial?.device??'desktop')
+  const [name,setName]=useState(initial?.name??'control')
   const [pos,move]=useState(50)
   const [diff,highlight]=useState(false)
   const [zoom,enlarge]=useState(true)
@@ -36,8 +33,15 @@ export default function Visual(){
   const style={'--split':pos+'%',aspectRatio:focus?'350 / 174':width+'/'+height,
     '--scale':scale*100+'%','--x':focus?50-row.cx/350*100+'%':'0%',
     '--y':focus?50-row.cy/174*100+'%':'0%'} as CSSProperties
-  function choose(key:string){
+  function choose(key:string,screen=device){
+    history.replaceState(null,"","#visual/"+screen+"/"+key)
+    setDevice(screen)
     setName(key);move(50);highlight(false);enlarge(true)
+  }
+  function nextReview(next:Capture){
+    choose(next.name,next.device)
+    document.querySelector<HTMLElement>('.viewer')?.focus({preventScroll:true})
+    document.querySelector('.viewer')?.scrollIntoView({block:'start'})
   }
   return <Panel className="visual">
     <div className="vHead">
@@ -47,7 +51,7 @@ export default function Visual(){
       </div>
       <Segments className="switches" aria-label={t('Dispositivo|Device')}>
         {['desktop','mobile'].map((key,i)=><Button tone="segment" key={key} aria-pressed={device===key}
-          onClick={()=>{setDevice(key);move(50)}}>{t(i?'Móvil|Mobile':'Escritorio|Desktop')}</Button>)}
+          onClick={()=>choose(name,key)}>{t(i?'Móvil|Mobile':'Escritorio|Desktop')}</Button>)}
       </Segments>
     </div>
     <div className="vGrid">
@@ -58,9 +62,10 @@ export default function Visual(){
         {cases.filter(r=>r.name!=='control').map(r=><Button tone="quiet" key={r.name} aria-pressed={r.name===name}
           onClick={()=>choose(r.name)}>{t(labels[r.name])} <b className={r.pixels>run.maxDiffPixels?'miss':''}>{r.pixels>run.maxDiffPixels?'✕':'✓'} {r.pixels} px</b></Button>)}
       </aside>
-      <div className="viewer">
+      <div className="viewer" tabIndex={-1}>
         <div className="vHead"><h3>{t(labels[name])}</h3>
           <div className="vTools">
+            {reviewable.includes(row)&&<Button tone="primary" onClick={()=>document.querySelector<HTMLElement>('.qaReview')?.focus()}>{t('Revisar|Review')} ↓</Button>}
             {control&&<Button onClick={()=>enlarge(!zoom)}>{zoom?t('Página completa|Full page'):t('Ampliar botón|Zoom to button')}</Button>}
             <Button aria-pressed={diff} onClick={()=>{highlight(!diff);move(diff?50:0)}}>{t('Diferencias|Differences')}</Button>
           </div>
@@ -84,6 +89,7 @@ export default function Visual(){
           <p>Playwright {run.playwright} · Chromium {run.chromium} · Windows · {width} × {height} px</p>
           <p>{t('Comparamos la página completa con pixelmatch, sin animaciones y con las fuentes cargadas. El umbral de color por píxel es |We compare the full page with pixelmatch after loading fonts and disabling animations. Per-pixel color threshold is ')}{format(run.threshold,2)}. {t('El porcentaje usa todos los píxeles de la captura. Cambiar la vista no ejecuta pruebas.|The percentage uses all screenshot pixels. Switching views does not run tests.')}</p>
         </details>
+        {reviewable.includes(row)&&<ReviewForm key={keyFor(row)} row={row} onNext={nextReview}/>}
       </div>
     </div>
   </Panel>

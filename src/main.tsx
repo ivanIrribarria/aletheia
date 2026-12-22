@@ -1,7 +1,8 @@
+import {ReviewProvider} from './reviews'
 import {Languages} from './ui'
 import {lazy,Suspense,useLayoutEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {anchors,checks,rows,suiteIds} from './catalog'
+import {anchors,rows,suiteIds} from './catalog'
 import {Locale,type Language} from './locale'
 import Home from './Home'
 import Projects from './Projects'
@@ -21,7 +22,6 @@ function App(){
   const [lang,setLang]=useState<Language>(()=>new URLSearchParams(location.search).get('lang')==='en'?1:0)
   const [,setRoute]=useState(0)
   const route=location.hash
-  const [values,setValues]=useState<boolean[]>(()=>checks.map(()=>false))
   const [page,filter,run]=route.slice(1).split('/')
   const i=anchors.indexOf(page)
   const active=i>=0?'lab':page
@@ -56,7 +56,7 @@ function App(){
     window.scrollTo({top:0,behavior:'instant'})
     document.querySelector<HTMLElement>('main')?.focus({preventScroll:true})
   },[page])
-  return <Locale.Provider value={lang}>
+  return <Locale.Provider value={lang}><ReviewProvider>
     <header>
       <a className="brand" href="#home" aria-label="Aletheia"><img src="aletheia.svg" width="46" height="46" alt=""/>Alethe<span>ia</span></a>
       <nav aria-label={lang?'Main':'Principal'}>
@@ -68,10 +68,10 @@ function App(){
     <main tabIndex={-1}>
       <Suspense fallback={<p role="status">{lang?'Loading…':'Cargando…'}</p>}>
         {i>=0?<Lab i={i}/>:page==='lab'?<Directory/>:page==='ci'?<Reports suite={suite} run={run}/>:
-          page==='ui'?<Gallery key={filter} story={filter}/>:page==='projects'?<Projects/>:page==='release'?<Release values={values} onChange={setValues}/>:<Home/>}
+          page==='ui'?<Gallery key={filter} story={filter}/>:page==='projects'?<Projects/>:page==='release'?<Release/>:<Home/>}
       </Suspense>
     </main>
     <footer>{lang?'Aletheia · Quality engineering lab':'Aletheia · Laboratorio de calidad'} · <a href="#ui" aria-current={page==='ui'?'page':undefined}>{lang?'Components':'Componentes'} ↗</a></footer>
-  </Locale.Provider>
+  </ReviewProvider></Locale.Provider>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
