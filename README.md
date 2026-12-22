@@ -10,7 +10,15 @@ Open `index.html` or run `npm ci` and `npm run build` to compile the OpenAPI res
 
 - [Contracts](https://aletheia-qa.pages.dev/#contracts) checks HTTP response bodies against the five OpenAPI schemas using standalone Ajv validators.
 - [Performance](https://aletheia-qa.pages.dev/#performance-lab) separates a deterministic queue model from a real k6 run on the runner's loopback interface. The script runs 4 virtual users, 25 iterations each, one booking and one retry per iteration.
-- [AI evaluation](https://aletheia-qa.pages.dev/#ai) compares candidate answers with labeled fixtures and explicit evidence rules. This is a local evaluator with no generative model.
+- [Trace AI](https://aletheia-qa.pages.dev/#ai) runs a quantized all-MiniLM-L6-v2 encoder in an opt-in Web Worker via ONNX Runtime Web. Serve the built directory over localhost or HTTPS for the model. The manual review also works from a local file.
+
+## Trace AI
+
+The first analysis downloads about 35 MB of same-origin static assets. No inference API, keys, remote telemetry or log uploads are used. Unload the worker to release model memory. Browser caching depends on the device. WASM SIMD support is required.
+
+The worker tokenizes logs with uncased WordPiece, mean-pools the non-padding tokens and normalizes each embedding. It ranks the closest example for each of four categories by cosine similarity. Scores are not probabilities. This is a semantic classifier, not a text generator. Thresholds are illustrative. The four demo fixtures are a smoke test, not a representative benchmark. An independent evidence check flags disagreements. Numeric error codes, negation, unfamiliar languages and mixed errors warrant human review.
+
+Model source and licenses are listed in [NOTICE](trace/NOTICE.txt). The static build verifies the pinned SHA-256 hashes before copying the weights and vocabulary.
 
 ## Test evidence
 

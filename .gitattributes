@@ -1,0 +1,2 @@
+trace/model_quantized.onnx binary
+trace/vocab.txt text eol=lf

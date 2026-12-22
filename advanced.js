@@ -136,8 +136,8 @@ function diagnosis(root){
   const examples=['POST /bookings → 500\nSQLSTATE 23505 · bookings_event_key','POST /bookings → 500\ntrace unavailable','POST /bookings → 409 SOLD_OUT','POST /bookings → 500\nSQLSTATE 08006 · connection failure']
   const rules=[/\b23505\b/,/\b08006\b/,/\bSOLD_OUT\b/]
   const claims=['Clave duplicada|Duplicate key','Conexión interrumpida|Connection failure','Sin plazas|Sold out','Solicitar revisión humana|Request human review']
-  element(root,'small',t('Trace AI · Evaluación local por reglas, sin modelo remoto|Trace AI · Local rule-based evaluation, no remote model'))
-  element(root,'p',t('Edita el registro y contrasta una respuesta propuesta con la evidencia. Usa solo datos ficticios.|Edit the log and compare a candidate answer with the evidence. Use synthetic data only.'))
+  element(root,'small','Trace AI · MiniLM · ONNX Runtime Web')
+  element(root,'p',t('Edita un registro de ejemplo o escribe uno ficticio. El texto se procesa en tu dispositivo. Evita incluir secretos o datos personales.|Edit a sample log or write a synthetic one. Processing stays on this device. Avoid secrets and personal information.'))
   picker(root,'Caso de prueba|Test fixture',['Restricción única|Unique constraint','Error ambiguo|Ambiguous error','Evento lleno|Sold out','Fallo de conexión|Connection failure'],draft.example,i=>{
     draft.example=i
     draft.claim=draft.answers[i]
@@ -148,7 +148,11 @@ function diagnosis(root){
   const log=element(element(root,'label',t('Registro|Log')),'textarea')
   log.rows=3
   log.maxLength=6000
+  log.spellcheck=false
+  log.autocomplete='off'
   log.value=draft.log??examples[draft.example]
+  const model=tracePanel(root,log,examples,claims)
+  element(root,'h4',t('Contraste manual|Manual review'))
   const output=element(root,'p')
   const choice=picker(root,'Respuesta del asistente a evaluar|Candidate assistant answer',claims,draft.claim,i=>{draft.claim=i;evaluate()})
   const show=status(root)
@@ -160,7 +164,8 @@ function diagnosis(root){
     const causes=new Set(hits.map(h=>h.i))
     const expected=causes.size===1?hits[0].i:3
     const proof=hits.map(h=>'L'+(h.n+1)+' · '+h.code).join(', ')
-    output.textContent=t('Diagnóstico sugerido: |Suggested diagnosis: ')+t(claims[expected])+' — '+(proof||t('sin señal reconocida|no recognized signal'))
+    model.update({proof,expected})
+    output.textContent=t('Reglas de evidencia: |Evidence rules: ')+t(claims[expected])+' — '+(proof||t('sin señal reconocida|no recognized signal'))
     const ok=draft.claim===expected
     const label=ok?t('Respuesta esperada|Expected answer'):draft.claim===3?t('Abstención innecesaria|Unnecessary abstention'):causes.has(draft.claim)?t('Evidencia ambigua|Ambiguous evidence'):t('Posible alucinación|Possible hallucination')
     show(ok,label,t('Reglas: 23505 indica duplicidad, 08006 pérdida de conexión y SOLD_OUT falta de plazas. Sin evidencia o con varias causas, hay que revisar.|Rules: 23505 means duplicate key, 08006 connection failure and SOLD_OUT no availability. Missing or conflicting signals require review.'))

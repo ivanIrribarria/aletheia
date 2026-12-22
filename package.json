@@ -1,6 +1,11 @@
 {
   "name": "aletheia",
   "private": true,
-  "scripts": {"build": "node scripts/build.mjs"},
-  "devDependencies": {"ajv": "8.20.0"}
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "onnxruntime-web": "1.22.0"
+  }
 }
