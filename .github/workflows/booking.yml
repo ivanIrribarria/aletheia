@@ -2,7 +2,7 @@ name: Booking API
 on:
   push:
     branches: [main]
-    paths: ['backend/**', '.github/workflows/booking.yml', 'scripts/report.py']
+    paths: ['backend/**', '.github/workflows/booking.yml', 'scripts/report.py', 'performance/**']
   pull_request:
     paths: ['backend/**', '.github/workflows/booking.yml']
   workflow_dispatch:
@@ -12,6 +12,7 @@ jobs:
   booking:
     outputs:
       report: ${{ steps.summary.outputs.report }}
+      perf: ${{ steps.load.outputs.k6 }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -25,13 +26,25 @@ jobs:
         working-directory: backend
       - id: summary
         if: success() || failure()
-        env:
-          VERIFY: ${{ steps.verify.outcome }}
         run: python3 scripts/report.py
+      - name: Run bounded k6 checks on an isolated local database
+        id: load
+        if: success() && github.event_name != 'pull_request'
+        run: |
+          docker run -d --name db -p 127.0.0.1:5432:5432 -e POSTGRES_DB=athene -e POSTGRES_USER=athene -e POSTGRES_PASSWORD=temporary postgres:16-alpine
+          docker pull grafana/k6:0.57.0
+          for n in {1..30}; do docker exec db pg_isready -U athene && break; sleep 1; done
+          DB_PASSWORD=temporary java -jar backend/target/booking-*.jar > /tmp/booking.log &
+          trap 'kill $! || true' EXIT
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/openapi.json >/dev/null
+          docker exec db psql -U athene -c "UPDATE events SET remaining=100 WHERE id=1"
+          docker run --rm -i --network host grafana/k6:0.57.0 run --quiet - < performance/booking.js | tee /tmp/perf || status=$?
+          grep '^k6=' /tmp/perf >> "$GITHUB_OUTPUT"
+          exit ${status:-0}
   evidence:
     needs: booking
     if: always() && needs.booking.outputs.report != ''
-    name: 'JUnit · ${{ needs.booking.outputs.report }}'
+    name: 'JUnit · ${{ needs.booking.outputs.report }} · k6 · ${{ needs.booking.outputs.perf }}'
     runs-on: ubuntu-latest
     steps:
       - run: echo "Counts per case are passed, failed, skipped."
