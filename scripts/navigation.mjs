@@ -17,6 +17,7 @@ try{
 
   const check=async selector=>{
    await p.waitForSelector(selector)
+   assert.equal(await p.locator('button:not([data-ui])').count(),0)
    assert.equal(await p.locator('main>section').count(),1)
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),p.viewportSize().width)
   }
@@ -42,6 +43,7 @@ try{
    }else if(i===2)await check('#advanced .bar')
    else if(i===7){
     assert.equal(modelLoads,0)
+    assert.equal(await p.locator('.trace .stop').isVisible(),false)
     await p.click('.trace button.cta')
     await p.waitForSelector('.trace h3',{timeout:20000})
    }else{
@@ -54,6 +56,7 @@ try{
   await p.click('#tabs button:text-is("IA")')
   await p.click('#scope a')
   await check('#runChart .runBar')
+  assert.match(await p.locator('#ci-page .heading small').innerText(),/MiniLM/i)
   await p.click('.runBar')
   console.log('model',await p.locator('#runHeader h3').innerText())
   await p.locator('#suites button').nth(1).click()
@@ -61,6 +64,7 @@ try{
   await p.locator('.runBar.ok').last().click()
   await check('#cases .case')
   assert(!/k6/i.test(await p.locator('#runDetail').textContent()))
+  assert.match(await p.locator('#ci-page .heading small').innerText(),/GitHub Actions/i)
   const selected=p.url()
   await p.reload()
   await check('#cases .case')
@@ -87,6 +91,12 @@ try{
    await p.waitForSelector('#experience h3')
    assert.match(await p.locator('#pdf').getAttribute('href'),/en.pdf/)
   }
+  await p.click('.languages [lang=es]')
+  await p.waitForSelector('#pdf[href="cv-es.pdf"]')
+  await p.setViewportSize({width:320,height:810})
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320)
+  await p.click('#back')
+  await check('.hero')
   for(const width of [320,390,1040]){
    await p.setViewportSize({width,height:810})
    for(const [hash,sel] of [['ai','.trace'],['ci/performance','#suites'],['backend','.apiHead'],['lab','.directory'],['projects','#projects-page'],['home','.hero']]){

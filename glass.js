@@ -3,7 +3,7 @@
   const ns='http://www.w3.org/2000/svg'
   const quiet=matchMedia('(prefers-reduced-motion: reduce)')
   const solid=matchMedia('(prefers-reduced-transparency: reduce), (forced-colors: active)')
-  const surfaces='header nav,.controls,.languages,#tabs,#suites,.apiHead .switches,.hero .cta'
+  const surfaces='header nav,.controls,[data-segments]'
   const filters=new Map()
   const svg=document.createElementNS(ns,'svg')
   svg.setAttribute('aria-hidden','true')
@@ -36,7 +36,7 @@
   function fit(el){
     const w=el.offsetWidth,h=el.offsetHeight
     if(!w||!h||solid.matches)return
-    if(el.matches('.switches,.languages')){
+    if(el.matches('[data-segments]:not(#tabs)')){
       const active=el.querySelector('[aria-pressed=true]')
       if(active){
         for(const [prop,value] of Object.entries({left:active.offsetLeft,top:active.offsetTop,width:active.offsetWidth,height:active.offsetHeight}))
@@ -48,6 +48,7 @@
     const key=[w,h,radius].join('-')
     if(!window.SVGFEDisplacementMapElement||el.dataset.lens===key||w*h>260000)return
     const filter=filters.get(el)
+    if(!filter)return
     const map=filter.querySelector('feImage')
     map.setAttribute('width',w)
     map.setAttribute('height',h)
@@ -94,7 +95,7 @@
   let previous,pending
   document.addEventListener('pointermove',e=>{
     if(quiet.matches||solid.matches||e.pointerType==='touch')return
-    const el=e.target.closest('.lens,.apiMenu button,.apiPath button,.cards>div')
+    const el=e.target.closest('.lens,[data-ui],[data-panel]')
     if(previous&&previous!==el)previous.style.removeProperty('--glint')
     previous=el
     if(!el)return

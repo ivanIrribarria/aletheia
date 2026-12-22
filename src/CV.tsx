@@ -1,23 +1,12 @@
+import {useState} from 'react'
+import {createRoot} from 'react-dom/client'
+import {ActionLink,Button,Languages,Panel} from './ui'
+import '../glass.js'
+
 const en=new URLSearchParams(location.search).get('lang')==='en'
-const text=(es,english)=>en?english:es
-const find=s=>document.querySelector(s)
+const text=(es:string,english:string)=>en?english:es
 document.documentElement.lang=en?'en':'es'
-find('#pdf').href=en?'cv-en.pdf':'cv-es.pdf'
-find('#back').href=en?'./?lang=en':'./'
-find('#copy').textContent=text('Copiar enlace al CV','Copy CV link')
-find('#copy').onclick=async()=>{
-  try{
-    await navigator.clipboard.writeText('https://aletheia-qa.pages.dev/cv'+(en?'?lang=en':''))
-    find('[role=status]').textContent=text('Enlace copiado','Link copied')
-  }catch{find('[role=status]').textContent=location.href}
-}
-function add(parent,tag,value){
-  const el=document.createElement(tag)
-  el.textContent=value
-  parent.append(el)
-  return el
-}
-find('#bio').textContent=text(
+const bio=text(
   'Diseño frameworks de automatización para banca desde 2018. Trabajo con equipos de desarrollo y DevOps para probar aplicaciones móviles, web y API, investigar fallos intermitentes y decidir qué validar en cada entrega.',
   'I have built automation frameworks for banking since 2018. I work with developers and DevOps teams to test mobile apps, web applications and APIs, investigate flaky tests and decide what to verify before each release.')
 const jobs=[
@@ -37,17 +26,45 @@ const jobs=[
     text('Participé en migraciones de mainframe con COBOL y JCL y en la validación de datos migrados.',
     'Supported mainframe migrations with COBOL and JCL and validated migrated data.')]
 ]
-const experience=find('#experience')
-add(experience,'h2',text('Experiencia','Experience'))
-for(const [company,role,period,detail] of jobs){
-  const entry=add(experience,'div','')
-  const title=add(entry,'h3',company+' · '+role)
-  add(title,'time',period)
-  add(entry,'p',detail)
+
+function CV(){
+  const [status,setStatus]=useState('')
+  async function copy(){
+    try{
+      await navigator.clipboard.writeText('https://aletheia-qa.pages.dev/cv'+(en?'?lang=en':''))
+      setStatus(text('Enlace copiado','Link copied'))
+    }catch{setStatus(location.href)}
+  }
+  return <>
+    <header>
+      <ActionLink id="back" href={en?'./?lang=en':'./'}>← Aletheia</ActionLink>
+      <Languages lang={en?1:0} onChange={n=>location.search=n?'?lang=en':'?lang=es'}/>
+      <ActionLink id="pdf" tone="primary" href={en?'cv-en.pdf':'cv-es.pdf'} download>PDF ↓</ActionLink>
+    </header>
+    <main>
+      <Panel className="cvSheet">
+        <small>Senior SDET &nbsp; / &nbsp; Quality Engineering</small>
+        <h1>Iván Irribarría Sánchez</h1>
+        <div className="links">
+          <a href="https://www.linkedin.com/in/ivan-irribarria/">linkedin.com/in/ivan-irribarria</a>
+          <a href="https://github.com/ivanIrribarria">github.com/ivanIrribarria</a>
+        </div>
+        <p id="bio">{bio}</p>
+        <section id="experience">
+          <h2>{text('Experiencia','Experience')}</h2>
+          {jobs.map(([company,role,period,detail])=><div key={period}>
+            <h3>{company} · {role}<time>{period}</time></h3><p>{detail}</p>
+          </div>)}
+        </section>
+        <section id="skills"><h2>{text('Tecnologías','Technical skills')}</h2><p>{'Java · JavaScript · TypeScript · REST Assured · Postman · Cucumber · Appium · WebdriverIO · Selenium · Sauce Labs · Jenkins · GitLab CI · GitHub Actions'}</p></section>
+        <section id="education"><h2>{text('Formación','Education')}</h2><p>{text('Técnico Superior en Desarrollo de Aplicaciones Multiplataforma','Higher National Diploma in Cross-platform Application Development')+' · CEEP · 2016 – 2018'}</p></section>
+        <section id="work"><a href="https://aletheia-qa.pages.dev/">Aletheia · aletheia-qa.pages.dev ↗</a>
+          <p>{text('Proyecto personal con pruebas de concurrencia en PostgreSQL, validación OpenAPI y métricas de k6 en GitHub Actions.',
+'Personal project covering PostgreSQL concurrency, OpenAPI validation and k6 metrics on GitHub Actions.')}</p>
+        </section>
+      </Panel>
+    </main>
+    <footer><Button id="copy" tone="primary" onClick={copy}>{text('Copiar enlace al CV','Copy CV link')}</Button><span role="status">{status}</span></footer>
+  </>
 }
-add(find('#skills'),'h2',text('Tecnologías','Technical skills'))
-add(find('#skills'),'p','Java · JavaScript · TypeScript · REST Assured · Postman · Cucumber · Appium · WebdriverIO · Selenium · Sauce Labs · Jenkins · GitLab CI · GitHub Actions')
-add(find('#education'),'h2',text('Formación','Education'))
-add(find('#education'),'p',text('Técnico Superior en Desarrollo de Aplicaciones Multiplataforma','Higher National Diploma in Cross-platform Application Development')+' · CEEP · 2016 – 2018')
-add(find('#work'),'p',text('Proyecto personal con pruebas de concurrencia en PostgreSQL, validación OpenAPI y métricas de k6 en GitHub Actions.',
-'Personal project covering PostgreSQL concurrency, OpenAPI validation and k6 metrics on GitHub Actions.'))
+createRoot(document.getElementById('root')!).render(<CV/>)

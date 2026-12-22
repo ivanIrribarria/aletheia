@@ -1,3 +1,4 @@
+import {Languages} from './ui'
 import {lazy,Suspense,useLayoutEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {anchors,checks,rows,suiteIds} from './catalog'
@@ -61,7 +62,7 @@ function App(){
         {sections.map(([key,es,en])=><a key={key} href={'#'+key} aria-current={key===active?'page':undefined}>{lang?en:es}</a>)}
         <a id="profile" href={'cv.html'+(lang?'?lang=en':'')}>{lang?'Profile & CV':'Perfil y CV'} ↗</a>
       </nav>
-      <div className="languages">{(['es','en'] as const).map((code,n)=><button key={code} lang={code} aria-pressed={lang===n} onClick={()=>language(n===1?1:0)}>{code.toUpperCase()}</button>)}</div>
+      <Languages lang={lang} onChange={language}/>
     </header>
     <main tabIndex={-1}>
       <Suspense fallback={<p role="status">{lang?'Loading…':'Cargando…'}</p>}>

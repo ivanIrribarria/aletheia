@@ -6,7 +6,7 @@ Aletheia (ἀλήθεια) means truth. This bilingual Senior SDET portfolio exp
 
 Use Node 22.20 and `npm ci`, then `npm run dev`. Run `npm run check` for TypeScript, `npm run build` for OpenAPI validation code and the static Vite bundle, and `npm run preview` to serve `dist/`. After building, `npm run test:ui` exercises the bilingual navigation and labs in installed Chrome with external requests blocked.
 
-React mounts one view per link. Start at [Labs](https://aletheia-qa.pages.dev/#lab), [Reports](https://aletheia-qa.pages.dev/#ci), [Projects](https://aletheia-qa.pages.dev/#projects) or [QA Lead](https://aletheia-qa.pages.dev/#release). Add `?lang=en` before the hash for English. The TypeScript views in `src/` reuse JavaScript lab and reporting engines. The CV remains a standalone entry point.
+React mounts one view per link. Start at [Labs](https://aletheia-qa.pages.dev/#lab), [Reports](https://aletheia-qa.pages.dev/#ci), [Projects](https://aletheia-qa.pages.dev/#projects) or [QA Lead](https://aletheia-qa.pages.dev/#release). Add `?lang=en` before the hash for English. The TypeScript views in `src/` reuse JavaScript lab and reporting engines. The CV is a separate React entry point. Shared buttons, links, segment groups, language controls, headings, panels and selects live in `src/ui.tsx`. Use primary for the main action and secondary for supporting actions. Use links for navigation. The DOM engines use the same data attributes through `src/runtime.js`. Shared materials and interaction states live in `src/ui.css`, with page layouts in the lower-priority CSS layer in `style.css`.
 
 Eleven interactive examples run locally. They do not execute server tests, consume API tokens or dispatch CI jobs.
 

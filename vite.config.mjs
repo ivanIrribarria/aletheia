@@ -7,7 +7,7 @@ export default defineConfig({
   plugins:[{
     name:'aletheia-static',
     transformIndexHtml(html,ctx){
-      if(ctx.path==='/cv.html'||html.includes('class="resume"'))return
+      if(ctx.path==='/cv.html'||html.includes('/src/CV.tsx'))return
       // The Pages build refreshes the dated snapshot independently of the app bundle.
       return [{tag:'script',attrs:{src:'/booking-report.js'},injectTo:'head-prepend'}]
     },

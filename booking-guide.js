@@ -144,6 +144,7 @@ function bookingGuide(){
     if(!v.local)change(v.item,true)
     else {sendLocal();v.tab=0;bookingGuide();q('.apiPath button').focus({preventScroll:true})}
   })
+  send.dataset.ui='primary'
   const response=element(panel,'div','','apiResponse')
   if(!get){
     send.disabled=!/^[1-9][0-9]{0,7}$/.test(v.event)

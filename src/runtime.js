@@ -8,6 +8,19 @@ export function updateReport(value){currentReport=value}
 export function element(parent,tag,text='',cls=''){
   const el=document.createElement(tag)
   el.className=cls
+  // Match the React primitives while the lab engines still build DOM nodes.
+  if(tag==='button')el.type='button'
+  if(tag==='button'||tag==='a'){
+    el.dataset.ui=el.classList.contains('runBar')?'chart':
+      parent.matches('.apiMenu,.suiteCards')?'item':
+      parent.matches('[data-segments]')?'segment':
+      cls==='cta'?'primary':'secondary'
+  }
+  if(cls==='switches'||cls==='apiNav'){
+    el.dataset.segments=''
+    el.setAttribute('role','group')
+    el.setAttribute('aria-label',t(cls==='apiNav'?'Respuesta|Response':'Modo de prueba|Test mode'))
+  }
   el.textContent=text
   parent.append(el)
   return el

@@ -1,3 +1,4 @@
+import {ActionLink,Button} from './ui'
 import {useEffect,useRef,useState, type CSSProperties} from 'react'
 import {anchors,rows} from './catalog'
 import {useLocale} from './locale'
@@ -28,7 +29,7 @@ export default function Home(){
     <h1>{t('Una reserva.|One booking.')}<br/><em>{t('Todo un sistema.|A whole system.')}</em></h1>
     <p>{t('¿Qué ocurre si dos personas reservan la última plaza a la vez? Prueba distintos escenarios y contrasta tus hipótesis con los resultados de la API.|What happens when two people book the last seat at once? Try different scenarios and compare your predictions with the API test results.')}</p>
     <p className="meaning"><strong lang="grc">ἀλήθεια</strong> {t('· Verdad. Para mí, probar software es sacar a la luz lo que sucede, incluso cuando contradice lo que esperaba.|· Truth. For me, testing software means bringing its behavior to light, even when it contradicts my expectations.')}</p>
-    <a className="cta" href="#lab">{t('Explorar Aletheia|Explore Aletheia')} →</a></div>
+    <ActionLink tone="primary" href="#lab">{t('Explorar Aletheia|Explore Aletheia')} →</ActionLink></div>
     <div className="figure" onKeyDown={e=>{
       if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
       e.preventDefault()
@@ -63,9 +64,9 @@ export default function Home(){
       })}</div>
     </div>
     <div className="controls">
-      <button id="prev" aria-label={t('Caso anterior|Previous case')} onClick={()=>move(-1)}>←</button>
-      <a href={'#'+anchors[i]}><output>{String(i+1).padStart(2,'0')} / {rows[i][lang]} ↗</output></a>
-      <button id="next" aria-label={t('Caso siguiente|Next case')} onClick={()=>move(1)}>→</button>
+      <Button tone="icon" id="prev" aria-label={t('Caso anterior|Previous case')} onClick={()=>move(-1)}>←</Button>
+      <ActionLink tone="quiet" href={'#'+anchors[i]}><output>{String(i+1).padStart(2,'0')} / {rows[i][lang]} ↗</output></ActionLink>
+      <Button tone="icon" id="next" aria-label={t('Caso siguiente|Next case')} onClick={()=>move(1)}>→</Button>
     </div>
     </div>
   </section>
