@@ -1,0 +1,38 @@
+import {writeFile} from 'node:fs/promises'
+import {pathToFileURL} from 'node:url'
+
+const api='https://api.github.com/repos/ivanIrribarria/athene-ia/actions/'
+async function get(path){
+  const res=await fetch(api+path,{headers:{'User-Agent':'athene-ia-static-build'},signal:AbortSignal.timeout(6000)})
+  if(!res.ok)throw Error('GitHub HTTP '+res.status)
+  return res.json()
+}
+
+export async function refresh(file){
+  try{
+    const runs=await get('workflows/booking.yml/runs?branch=main&per_page=10')
+    const run=runs.workflow_runs.find(r=>['push','workflow_dispatch'].includes(r.event))
+    if(!run)throw Error('No main run')
+    // Pages and Actions can start concurrently on a backend change.
+    let current=run
+    for(let n=0;n<8 && current.status!=='completed';n++){
+      await new Promise(resolve=>setTimeout(resolve,10000))
+      current=await get('runs/'+run.id)
+    }
+    if(current.status!=='completed')throw Error('Run still pending')
+    const {jobs}=await get('runs/'+current.id+'/attempts/'+current.run_attempt+'/jobs')
+    const job=jobs.find(j=>j.name.startsWith('JUnit · '))
+    const groups=job?JSON.parse(job.name.slice('JUnit · '.length)):{}
+    for(const counts of Object.values(groups)){
+      if(!Array.isArray(counts)||counts.length!==3||!counts.every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Invalid counts')
+    }
+    const data={id:current.id,attempt:current.run_attempt,sha:current.head_sha,date:current.updated_at,status:current.conclusion,groups}
+    await writeFile(file,'const bookingReport = '+JSON.stringify(data,null,2)+'\n')
+    console.log('Booking API',data.id,data.status)
+  }catch(e){
+    console.warn('Using checked-in dated snapshot:',e.message)
+    if(!process.env.CF_PAGES)throw e
+  }
+}
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href)
+  await refresh(new URL('../booking-report.js',import.meta.url))

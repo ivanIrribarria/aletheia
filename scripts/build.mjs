@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const out = join(root, 'dist')
 const files = [
-  'index.html', 'style.css', 'app.js', 'scenes.js', 'athene-ia.svg',
+  'index.html', 'style.css', 'app.js', 'scenes.js', 'athene-ia.svg', 'labs.js', 'booking-report.js',
   'fonts/LICENSE', 'fonts/files/roboto-latin-wght-normal.woff2', '_headers'
 ]
 // Reject unexpected files in a reused build directory, including Pages Workers.
@@ -23,5 +23,9 @@ check(out)
 for (const name of files) {
   mkdirSync(dirname(join(out,name)),{recursive:true})
   copyFileSync(join(root,name),join(out,name))
+}
+if(process.env.CF_PAGES) {
+  const {refresh}=await import('./refresh.mjs')
+  await refresh(join(out,'booking-report.js'))
 }
 console.log('Static site ready in dist/')

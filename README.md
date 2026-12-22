@@ -4,7 +4,11 @@ Bilingual Senior SDET portfolio and booking concurrency lab.
 
 ## Static portfolio
 
-Open `index.html` or run `node scripts/build.mjs` to prepare `dist/`. The frontend uses local assets and has no runtime dependencies. The Backend tab models one seat, two requests and a retry in browser memory. This is a sequential simulation. It does not execute the server tests, consume API tokens or dispatch CI jobs.
+Open `index.html` or run `node scripts/build.mjs` to prepare `dist/`. Eleven interactive examples run locally with synthetic inputs. They do not execute server tests, consume API tokens or dispatch CI jobs.
+
+## Test evidence
+
+The read-only workflow extracts per-case JUnit counts (passed, failed, skipped) into the evidence job name. No raw logs or environment properties are copied. At build time, Pages reads public GitHub Actions metadata for main. If unavailable, it keeps the dated snapshot committed in `booking-report.js`. Run `node scripts/refresh.mjs` to update that snapshot locally. Manual CI runs become visible on the next Pages build. No visitor requests GitHub data.
 
 ## Booking service
 

@@ -1,5 +1,5 @@
 const rows=[
-['Backend','Backend','¿Dos reservas para una sola plaza?','Two bookings for one seat?','Lanzar dos peticiones simultáneas y comprobar en la base de datos que solo se confirma una reserva. Repetir la petición ganadora con la misma clave y verificar que devuelve la misma reserva.','Send concurrent requests and check the database for a single confirmed booking. Replay the winning request with the same key and verify the booking ID stays the same.','API · Testcontainers · PostgreSQL'],
+['Backend','Backend','¿Dos reservas para una sola plaza?','Two bookings for one seat?','Lanzar dos peticiones simultáneas y comprobar en la base de datos que solo se confirma una reserva. Repetir la petición ganadora con la misma clave y verificar que devuelve la misma reserva.','Send concurrent requests and check the database for a single confirmed booking. Replay the winning request with the same key and verify the booking ID stays the same.','REST Assured · JUnit · PostgreSQL'],
 ['Contratos','Contracts','¿Seguirá funcionando la app anterior?','Will the previous app still work?','Verificar el proveedor contra el contrato de la versión móvil publicada. Probar un cambio incompatible en el campo bookingId y mostrar cómo lo detecta CI.','Verify the provider against the released mobile contract. Introduce a breaking change to bookingId and show how CI catches it.','Pact · OpenAPI · CI'],
 ['Rendimiento','Performance','¿Cuándo se satura el servicio?','When does the service saturate?','Simular la apertura de ventas. Comparar latencia p95, errores y reservas por segundo con la línea base y observar si el servicio se recupera tras el pico.','Simulate a ticket sale. Compare p95 latency, errors and bookings per second with the baseline, then check recovery after peak load.','k6 · Grafana · OpenTelemetry'],
 ['Eventos','Events','¿Se envía dos veces la confirmación?','Two confirmation emails?','Entregar dos veces el mismo evento y reiniciar el consumidor antes del acuse de recibo. Verificar una sola notificación en el buzón de pruebas.','Deliver the same event twice and restart the consumer before acknowledgement. Check the test inbox for exactly one notification.','RabbitMQ · Testcontainers · Mailpit'],
@@ -28,7 +28,7 @@ const criteria=[
 const checks=['Sin sobreventa ni cobros duplicados|No overselling or duplicate charges','Contratos y permisos verificados|Contracts and permissions verified','Carga objetivo y recuperación validadas|Target load and recovery verified','Flujos críticos en web y móvil aprobados|Critical web and mobile flows passed','Responsable y plan de reversión definidos|Owner and rollback plan defined']
 const q=s=>document.querySelector(s)
 let lang=0,index=0
-const t=s=>s.split('|')[lang]
+const t=s=>s.split('|')[lang] ?? s
 const buttons=(parent,items,action)=>items.map((_,i)=>{
   const b=document.createElement('button')
   b.onclick=()=>action(i)
@@ -160,9 +160,10 @@ function moveDrop(moving){
 new ResizeObserver(()=>moveDrop(false)).observe(q('#tabs'))
 document.fonts.ready.then(()=>moveDrop(false))
 function select(i){
-  q('#demo').hidden=i!==0
+
   const changed=index!==i
   index=i
+  renderLab()
   preview(i)
   if(changed){
 
@@ -215,23 +216,6 @@ function translate(i){
   labels.forEach((el,j)=>el.textContent=t(checks[j]))
   select(index)
   verdict()
+  renderReport()
 }
-// One local seat. Successful retries reuse the original confirmation.
-function simulate(){
-  const bookings=new Map()
-  function reserve(key){
-    if(bookings.has(key))return [200,bookings.get(key)]
-    if(bookings.size)return [409,null]
-    bookings.set(key,'A01')
-    return [201,bookings.get(key)]
-  }
-  return [reserve('A'),reserve('B'),reserve('A')]
-}
-q('#play').onclick=()=>{
-  const result=q('#result')
-  const labels=['A','B',t('Reintento A|Retry A')]
-  result.textContent=simulate().map(([code,id],i)=>labels[i]+' → '+code+(id?' ('+id+')':'')).join(' · ')
-  animate(result,[{opacity:.3},{opacity:1}],220)
-}
-q('.languages').addEventListener('click',()=>{if(q('#result').textContent)q('#play').click()})
 translate(0)

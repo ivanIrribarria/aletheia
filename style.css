@@ -26,8 +26,22 @@ p{max-width:49ch;margin:12px 0 22px}
 .controls button,#tabs button{border:1px solid var(--rule)}
 output{text-align:center;min-width:145px}
 #tabs{flex-wrap:wrap;gap:8px;margin:22px 0}
-#demo:not([hidden]){display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:20px 0}
-#result{font-size:15px}
+#demo,#evidence{padding:clamp(18px,3vw,34px);border:1px solid white;border-radius:22px;background:#ffffffa8;margin:20px 0;box-shadow:0 10px 28px #1458770b}
+#demo small,#evidence small{color:#065964}
+.inputs,#result,#evidence>div+div>div{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.inputs{margin-top:12px;align-items:flex-end}
+.inputs label{display:grid;gap:5px;border:0;padding:0;min-width:0;flex:1 1 270px;font-size:15px;font-weight:600}
+.inputs select{width:100%;min-width:0;font:400 16px Roboto,Arial,sans-serif;background:#f8ffff;color:var(--ink);border:1px solid #5997a4;padding:12px;border-radius:12px;height:50px}
+#result:not(:empty){border-top:1px solid var(--rule);margin-top:20px;padding-top:16px;font-size:15px}
+#result code{overflow-wrap:anywhere;min-width:0}
+#result b,#evidence a,#evidence b{color:#006877}
+#result b.failed{color:#a72933}
+#ci{margin-top:46px}
+#evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px;align-items:center}
+#evidence h3{margin:12px 0}
+#evidence a{font-weight:600;text-decoration:underline;text-underline-offset:4px}
+#evidence>div+div>div{padding:12px 0;justify-content:space-between;border-bottom:1px solid var(--rule)}
+@media(max-width:480px){nav{font-size:12px;flex-wrap:wrap}#play{width:100%;justify-content:center}}
 article,.cards>div{border-radius:25px;padding:clamp(24px,4vw,58px)}
 article{background:var(--ink);color:#f3ffff;min-height:315px}
 article strong,article small{color:#6defef}
