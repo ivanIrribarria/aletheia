@@ -151,7 +151,8 @@ function diagnosis(root){
   log.spellcheck=false
   log.autocomplete='off'
   log.value=draft.log??examples[draft.example]
-  const model=tracePanel(root,log,examples,claims)
+  const model=typeof tracePanel==='function'?tracePanel(root,log,examples,claims):null
+  if(!model)element(root,'p',t('Recarga la página para activar MiniLM. Puedes seguir con la revisión manual.|Reload the page to enable MiniLM. Manual review is still available.'))
   element(root,'h4',t('Contraste manual|Manual review'))
   const output=element(root,'p')
   const choice=picker(root,'Respuesta del asistente a evaluar|Candidate assistant answer',claims,draft.claim,i=>{draft.claim=i;evaluate()})
@@ -164,7 +165,7 @@ function diagnosis(root){
     const causes=new Set(hits.map(h=>h.i))
     const expected=causes.size===1?hits[0].i:3
     const proof=hits.map(h=>'L'+(h.n+1)+' · '+h.code).join(', ')
-    model.update({proof,expected})
+    model?.update({proof,expected})
     output.textContent=t('Reglas de evidencia: |Evidence rules: ')+t(claims[expected])+' — '+(proof||t('sin señal reconocida|no recognized signal'))
     const ok=draft.claim===expected
     const label=ok?t('Respuesta esperada|Expected answer'):draft.claim===3?t('Abstención innecesaria|Unnecessary abstention'):causes.has(draft.claim)?t('Evidencia ambigua|Ambiguous evidence'):t('Posible alucinación|Possible hallucination')
