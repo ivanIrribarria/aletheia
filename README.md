@@ -46,3 +46,13 @@ The [Spring Boot lab](backend/README.md) runs HTTP integration tests against tem
 ## Cloudflare Pages
 
 Connect the repository through Git integration. Use the Free plan, production branch `main`, no framework, root directory at repository root, build command `node scripts/build.mjs` and output directory `dist`. No Functions, credentials, database or external AI service are needed. Publish only the output directory. Backend source is public in GitHub but not shipped with the static site.
+
+## Component gallery and visual checks
+
+Open [Components](https://aletheia-qa.pages.dev/#ui) from the footer. The bilingual gallery uses the production React primitives. Try `#ui/buttons`, `#ui/segments`, `#ui/forms`, `#ui/panels` and `#ui/status`. Copied JSX assumes imports from `src/ui.tsx` and React's `useState` for interactive examples. Samples run in memory.
+
+After `npm ci`, install the pinned browser once with `npx playwright install chromium --only-shell`. Run `npm run test:visual` to build and compare 14 screenshots across 12 tests in Chromium at 1360×900 and 390×844. The suite blocks external requests and disables animation for repeatability. It runs locally on demand. No browser binaries, reports or reference images are included in the Pages build.
+
+Use `npm run visual:report` to open the local HTML report. Review expected, actual and diff images on failure. The comparison allows 40 differing pixels at a per-pixel threshold of 0.12. Missing references fail the check. Windows references are committed in `visual/baseline/win32`. Other operating systems require their own reviewed baselines due to font rendering differences.
+
+For an intentional design change, use e.g. `npm run visual:update -- --grep buttons` to update just the relevant cases. Inspect changes and rerun `npm run test:visual` before committing references. Use `npm run visual:update` only when intentionally creating or replacing the full set.

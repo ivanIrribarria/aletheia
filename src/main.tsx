@@ -8,6 +8,7 @@ import Projects from './Projects'
 import Release from './Release'
 import '../glass.js'
 
+const Gallery=lazy(()=>import('./Gallery'))
 const Lab=lazy(()=>import('./Lab'))
 const Directory=lazy(()=>import('./Directory'))
 const Reports=lazy(()=>import('./Reports'))
@@ -26,7 +27,7 @@ function App(){
   const active=i>=0?'lab':page
   const suite=Math.max(0,suiteIds.indexOf(filter))
   const current=sections.find(([key])=>key===active)
-  const title=i>=0?rows[i][lang]:current?.[lang+1]
+  const title=page==='ui'?(lang?'Components':'Componentes'):i>=0?rows[i][lang]:current?.[lang+1]
   function language(n:Language){
     const url=new URL(location.href)
     if(n===1)url.searchParams.set('lang','en')
@@ -67,10 +68,10 @@ function App(){
     <main tabIndex={-1}>
       <Suspense fallback={<p role="status">{lang?'Loading…':'Cargando…'}</p>}>
         {i>=0?<Lab i={i}/>:page==='lab'?<Directory/>:page==='ci'?<Reports suite={suite} run={run}/>:
-          page==='projects'?<Projects/>:page==='release'?<Release values={values} onChange={setValues}/>:<Home/>}
+          page==='ui'?<Gallery key={filter} story={filter}/>:page==='projects'?<Projects/>:page==='release'?<Release values={values} onChange={setValues}/>:<Home/>}
       </Suspense>
     </main>
-    <footer>{lang?'Aletheia · Quality engineering lab':'Aletheia · Laboratorio de calidad'}</footer>
+    <footer>{lang?'Aletheia · Quality engineering lab':'Aletheia · Laboratorio de calidad'} · <a href="#ui" aria-current={page==='ui'?'page':undefined}>{lang?'Components':'Componentes'} ↗</a></footer>
   </Locale.Provider>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

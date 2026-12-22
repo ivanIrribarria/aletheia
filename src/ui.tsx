@@ -31,3 +31,6 @@ export function Choice({label,options,value,onChange,id}:{label:string,options:s
     {options.map((opt,n)=><option key={n} value={n}>{opt}</option>)}
   </select></label>
 }
+export function Feedback({failed=false,children}:{failed?:boolean,children:ReactNode}){
+  return <div role="status" className={failed?'feedback bad':'feedback'}>{children}</div>
+}
