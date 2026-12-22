@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <title>Athene IA</title>
+  <defs>
+    <linearGradient id="plume" x2=".8" y2="1">
+      <stop stop-color="#0d566d"/>
+      <stop offset="1" stop-color="#06283e"/>
+    </linearGradient>
+    <linearGradient id="gem" x2=".4" y2="1">
+      <stop stop-color="#a4fff7"/>
+      <stop offset=".5" stop-color="#23d8e6"/>
+      <stop offset="1" stop-color="#0086aa"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#plume)" d="M5 10 29 20 48 7 67 20 91 10 84 36Q95 67 48 91 1 67 12 36Z"/>
+  <path fill="url(#gem)" d="M5 10 36 23 48 15 60 23 91 10 77 28Q57 28 48 49 39 28 19 28Z"/>
+  <path fill="#edffff" d="M16 34Q39 32 43 53 18 62 16 34M80 34Q57 32 53 53 78 62 80 34"/>
+  <g fill="#06283e">
+    <circle cx="31" cy="44" r="7"/>
+    <circle cx="65" cy="44" r="7"/>
+  </g>
+  <path stroke="url(#gem)" stroke-linejoin="round" stroke-width="5" d="M34 73 48 49 62 73M39 66H57"/>
+</svg>

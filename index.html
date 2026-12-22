@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="athene-ia.svg">
+<title>Athene IA — Senior SDET</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="scenes.js"></script>
+<script defer src="app.js"></script>
+<header><a class="brand" href="#home"><img src="athene-ia.svg" width="46" height="46" alt="">Athene<span>IA</span></a>
+<nav><a href="#lab" data-t="Laboratorio|Lab"></a><a href="#projects" data-t="Proyectos|Projects"></a><a href="#release">QA Lead</a></nav>
+<div class="languages"><button lang="es">ES</button><button lang="en">EN</button></div></header>
+<main id="home">
+<section class="hero">
+<div><small>Senior SDET &nbsp; / &nbsp; Quality Engineering</small>
+<h1><span data-t="Una reserva.|One booking."></span><br><em data-t="Todo un sistema.|A whole system."></em></h1>
+<p data-t="¿Qué ocurre si dos personas reservan la última plaza a la vez? Explora cómo probaría cada capa y dónde usaría IA para investigar fallos.|What if two people book the last seat at once? Explore how I’d test each layer and where I’d use AI to investigate failures."></p>
+<a class="cta" href="#lab"><span data-t="Explorar Athene IA|Explore Athene IA"></span> ↓</a></div>
+<div class="figure">
+<div class="stage"><div class="stack"></div></div>
+<div class="controls"><button id="prev">←</button><output></output><button id="next">→</button></div>
+</div></section>
+<section id="lab">
+<div class="heading"><h2 data-t="Laboratorio Athene IA|Athene IA lab"></h2><small data-t="01 / Plan de pruebas|01 / Test plan"></small></div>
+<div id="tabs"></div>
+<div id="demo">
+<button id="play" class="cta" data-t="▶ Simular reserva|▶ Simulate booking"></button>
+<div><small data-t="Simulación local · Sin llamadas a la API|Browser simulation · No API calls"></small>
+<div id="result" role="status"></div></div>
+</div>
+<article aria-live="polite"><div><small id="topic"></small><h3></h3><div id="tools"></div></div><div><p id="method"></p><strong data-t="Criterio de aceptación|Acceptance criterion"></strong><p id="criterion"></p></div></article>
+</section>
+<section id="projects"><div class="heading"><h2 data-t="Proyectos|Projects"></h2><small data-t="02 / En diseño|02 / Concepts"></small></div>
+<div class="cards">
+<div><small>Full stack</small><h3>Athene IA Booking</h3><p data-t="Una API de reservas con PostgreSQL, eventos y clientes web, nativos e híbridos. El primer reto será impedir la sobreventa.|A booking API with PostgreSQL, events and web, native and hybrid clients. The first challenge is preventing overselling."></p><a href="#lab" data-index="0" data-t="Ver prueba de API ↗|View API test ↗"></a></div>
+<div><small>AI engineering</small><h3>Trace AI</h3><p data-t="Un asistente que relacionará fallos de CI con trazas. Evaluaré si distingue entre una causa demostrada y una hipótesis.|An assistant to connect CI failures with traces. I’ll evaluate whether it can distinguish a proven cause from a hypothesis."></p><a href="#lab" data-index="7" data-t="Ver evaluación ↗|View evaluation ↗"></a></div></div></section>
+<section id="release"><div class="heading"><h2 data-t="¿Publicamos?|Ready to ship?"></h2><small>03 / QA Lead</small></div>
+<p data-t="Simula una revisión de entrega. Marca únicamente las comprobaciones que tienen evidencia.|Simulate a release review. Check only the items backed by evidence."></p>
+<div id="checks"></div><p id="verdict" aria-live="polite"></p></section>
+</main><footer data-t="Athene IA · Laboratorio de calidad · Demostraciones locales|Athene IA · Quality engineering lab · Browser demos"></footer>
+</html>

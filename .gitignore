@@ -1,0 +1,8 @@
+/dist/
+/vista-*.png
+.env
+.env.*
+!.env.example
+node_modules/
+.wrangler/
+*.log
