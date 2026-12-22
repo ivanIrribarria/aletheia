@@ -368,3 +368,93 @@ h1{font-size:clamp(39px,11vw,65px)}
 .apiPanel,.apiResponse{min-width:0}
 .apiResponse table{font-variant-numeric:tabular-nums}
 @media(max-width:550px){.apiNav button{padding:8px 5px}.apiInfo span{margin-left:0}}
+/* Refractive chrome over an illustrated tide. Keep data and code on matte surfaces. */
+.prism{background:#e8f8fc;isolation:isolate}
+.prism:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:url(tide.svg) center/100% 100% no-repeat}
+.prism header{border:0;gap:12px}
+.prism nav{padding:9px 16px;gap:6px;border-radius:26px}
+.prism nav a{padding:7px 10px;border-radius:15px;transition:background .22s}
+.prism nav a:hover,.prism .controls button:hover{background:#ffffff80;color:#004b5d}
+.prism .lens{
+  position:relative;isolation:isolate;border:1px solid #ffffffbe;
+  background:radial-gradient(ellipse 96px 46px at var(--glint,18% 0%),#ffffff84,transparent),
+    linear-gradient(158deg,#ffffff70 0%,#ffffff25 40%,#c9faff26 72%,#ffffff6b);
+  -webkit-backdrop-filter:blur(8px) saturate(138%);
+  backdrop-filter:var(--optics,blur(3px)) blur(2px) saturate(135%);
+  box-shadow:inset 1px 2px 2px #fff, inset -1px -1px 2px #ffffffce,inset 0 -4px 7px #0485a62e,
+    inset 0 0 1px 1px #fff,0 1px 2px #07456b25,0 7px 18px -5px #003d6724,0 20px 46px -22px #006a9850
+}
+.prism #scope a{background:#ffffff8c;color:#004653;padding:5px 10px;border-radius:11px}
+.prism .lens:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;padding:1.5px;
+  background:linear-gradient(115deg,#fff 5%,#fff0 24%,#fff0 56%,#fff 77%,#fff1 89%,#fff);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.prism .controls{border-radius:26px;padding:4px 8px}
+.prism .controls button{border-radius:19px}
+.prism .languages,.prism .switches{padding:5px;border-radius:21px}
+.prism .sliding:before{
+  content:'';pointer-events:none;position:absolute;left:var(--pill-left);top:var(--pill-top);width:var(--pill-width);height:var(--pill-height);
+  border-radius:16px;z-index:-1;background:linear-gradient(162deg,#197a8f,#005669 70%,#008ba4);
+  box-shadow:inset 0 1px 2px #a0ffff,inset 0 -2px 3px #00384e9e,0 3px 7px #00394b38,0 1px 1px white;
+  transition:left .24s cubic-bezier(.22,.85,.25,1),top .24s,width .21s,height .21s}
+.prism .sliding button[aria-pressed=true]{background:transparent;color:white;box-shadow:none}
+.prism .hero .cta,.prism .apiPath button,.prism .cta:not(.lens){
+  background:radial-gradient(ellipse 100px 52px at var(--glint,20% 5%),#3df9ff40,transparent),linear-gradient(156deg,#026982ef,#004859f7 72%,#0d839bea);
+  color:white;border:1px solid #e8ffffba;box-shadow:inset 1px 2px 3px #adffffa6,inset -2px -3px 4px #002f4777,0 7px 15px -4px #00486355}
+.prism .hero .cta:hover{translate:0 -2px}
+.prism .hero .cta{border-radius:22px}
+.prism #tabs{border-radius:23px;padding:7px;gap:3px}
+.prism #tabs button{padding-inline:12px}
+.prism .drop{filter:drop-shadow(0 3px 4px #00496640)}
+.prism #scope{color:#073145}
+.prism #scope span:last-of-type,.prism #checked{color:#21475a}
+.prism #coverage,.prism .cards>div,.prism #booking,.prism #activity,.prism #runDetail,.prism #advanced,.prism #demo{
+  background:linear-gradient(126deg,#ffffff96,#eefcff6e 48%,#ddffff57);
+  border:1px solid #ffffffcd;backdrop-filter:blur(16px) saturate(122%);
+  box-shadow:inset 1px 2px 2px #fff,inset -1px -2px 3px #ffffffba,inset 0 -4px 12px #0185a01a,0 14px 34px -15px #0145683d}
+.prism #coverage summary,.prism #booking small,.prism #activity strong,.prism .cards a,.prism #runDetail small{color:#004657}
+.prism .apiPanel{background:linear-gradient(125deg,#fffffff5,#f8fdffdb);box-shadow:inset 0 1px 1px white,0 6px 22px #09567710}
+.prism .apiMenu button[aria-pressed=true],.prism .apiMenu button:hover,.prism .cards>div:hover{
+  background:radial-gradient(ellipse 90px 50px at var(--glint,16% 0%),#fff9,transparent),linear-gradient(150deg,#ffffff80,#ffffff36);
+  box-shadow:inset 1px 2px 2px #fff,inset -1px -1px 2px #fffe,0 4px 10px #004e6521}
+.prism .apiMenu button[aria-pressed=true]{background-color:#86f4ff85}
+.prism #activity,.prism #runDetail,.prism #advanced,.prism #demo{background-color:#ffffff69}
+.prism .cards>div,.prism #coverage{background-color:#ffffff5c}
+.prism #release{background:#ffffffa8;padding:clamp(16px,3vw,34px);border:1px solid white;border-radius:24px;backdrop-filter:blur(16px)}
+.prism :focus-visible{outline:3px solid #004967;outline-offset:3px}
+@media(min-width:1040px){
+  .prism header{position:sticky;top:0;z-index:5;pointer-events:none}
+  .prism header>*{pointer-events:auto}
+  .prism header:before{content:'';position:absolute;inset:0 -6.75% -14px;z-index:-1;background:linear-gradient(#edfbffcb,#edfbff78);backdrop-filter:blur(9px);mask-image:linear-gradient(#000 61%,transparent)}
+  html:has(.prism){scroll-padding-top:112px}
+}
+@media(max-width:1110px){
+  .prism nav{gap:1px;padding:6px}
+  .prism nav a{padding:7px 6px}
+}
+@media(max-width:970px){
+  .prism header{flex-wrap:wrap}
+  .prism nav{order:3;justify-content:space-evenly;width:100%;flex-wrap:wrap}
+  .prism:before{background-size:140% 100%;background-position:32% center}
+  .prism .hero>div:first-child{background:radial-gradient(ellipse closest-side,#f4ffff94,transparent)}
+}
+@media(max-width:600px){
+  .prism:before{background-size:155% 100%;background-position:26% center}
+  .prism nav a{padding:5px 7px}
+  .prism nav{display:grid;grid-template-columns:repeat(6,1fr);text-align:center}
+  .prism nav a{grid-column:span 2}
+  .prism nav a:nth-child(n+4){grid-column:span 3}
+  .prism nav a:nth-child(2){padding-inline:1px}
+  .prism #tabs{gap:2px}
+  .prism .hero{padding-top:18px}
+  .prism #tabs button{padding:8px 10px}
+  .prism .apiMenu button{color:#06354b}
+  .prism h1 em,.prism .brand span,.prism .hero strong{color:#005a68}
+}
+@media(prefers-reduced-motion:reduce){.prism .sliding:before{transition:none}.prism .hero .cta:hover{translate:0}}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){
+  .prism:before{background:#effbff}
+  .prism .lens,.prism #booking,.prism #activity,.prism #advanced,.prism #runDetail{backdrop-filter:none;background:#f7fdff}
+  .prism .sliding:before{display:none}
+  .prism .sliding button[aria-pressed=true]{background:#005e6a}
+  .prism header:before{backdrop-filter:none;background:#effbff}
+}

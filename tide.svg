@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="wash" x1="0" y1=".1" x2="1" y2=".85">
+      <stop stop-color="#f8ffff"/><stop offset=".35" stop-color="#d5f9fe"/><stop offset=".64" stop-color="#9ce8ff"/><stop offset=".87" stop-color="#cff5ff"/><stop offset="1" stop-color="#edfbff"/>
+    </linearGradient>
+    <linearGradient id="swell" x1=".8" y1="0" x2=".42" y2="1">
+      <stop stop-color="#4f89eb"/><stop offset=".28" stop-color="#06bcdf"/><stop offset=".54" stop-color="#77ffef"/><stop offset=".74" stop-color="#58cefa"/><stop offset="1" stop-color="#a7aafa"/>
+    </linearGradient>
+    <linearGradient id="crest" x1="0" y1=".7" x2=".94" y2=".27">
+      <stop stop-color="#00b6d6"/><stop offset=".22" stop-color="#64eff3"/><stop offset=".42" stop-color="#ebffff"/><stop offset=".64" stop-color="#ffffff" stop-opacity=".18"/><stop offset=".8" stop-color="#48d6ff"/><stop offset="1" stop-color="#466fda"/>
+    </linearGradient>
+    <linearGradient id="veil" x2="1" y2=".18">
+      <stop stop-color="#effdff"/><stop offset=".33" stop-color="#f2fcff" stop-opacity=".98"/><stop offset=".67" stop-color="#ecfbff" stop-opacity=".18"/><stop offset="1" stop-color="#ebf8ff" stop-opacity=".02"/>
+    </linearGradient>
+    <linearGradient id="foam" x1=".12" y1=".25" x2=".6" y2="1">
+      <stop stop-color="#fff" stop-opacity=".94"/><stop offset=".4" stop-color="#d1fbff" stop-opacity=".28"/><stop offset="1" stop-color="#f4fbff" stop-opacity=".85"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="30"/></filter>
+  </defs>
+  <path fill="url(#wash)" d="M0 0h1600v1100H0z"/>
+  <path fill="url(#swell)" d="M-50 -40L505 -40C1290 435 1315 -100 1710 -26V700C1260 1040 712 507 -50 570Z"/>
+  <path filter="url(#soft)" fill="#bff" opacity=".8" d="M572 84C1358 673 1222 50 1675 340V626C1327 888 916 316 570 561Z"/>
+  <path fill="url(#crest)" d="M0 788C361 513 889 1034 1318 493Q1461 296 1600 308V1100H0Z"/>
+  <path fill="url(#foam)" stroke="#fff" stroke-opacity=".6" stroke-width="2" d="M-50 844C413 453 982 1102 1343 507Q1489 292 1650 351V1130H-50Z"/>
+  <path d="M869 740C1361 620 1200 111 1641 147" stroke="#fff" stroke-opacity=".43" stroke-width="2" fill="none"/>
+  <path fill="url(#veil)" d="M0 0h1600v1100H0z"/>
+  <path fill="url(#swell)" opacity=".6" d="M0 767C330 512 481 1129 904 1010Q328 1292 0 967Z"/>
+  <path fill="url(#foam)" d="M0 820C299 511 571 1248 1069 943S1480 679 1640 719V1100H0Z"/>
+</svg>

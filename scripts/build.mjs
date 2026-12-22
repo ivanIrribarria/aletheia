@@ -19,7 +19,7 @@ const files = [
   ...runtime,'trace-ui.js','trace/model_quantized.onnx','trace/vocab.txt','trace/worker.mjs',
   'trace/LICENSE-model.txt','trace/LICENSE-runtime.txt','trace/NOTICE.txt',
   'booking-guide.js','activity.js','advanced.js','validators.js','cv.html','cv.js','cv-es.pdf','cv-en.pdf',
-  'index.html', 'style.css', 'app.js', 'scenes.js', 'aletheia.svg', 'labs.js', 'booking-report.js',
+  'glass.js','tide.svg','index.html', 'style.css', 'app.js', 'scenes.js', 'aletheia.svg', 'labs.js', 'booking-report.js',
   'fonts/LICENSE', 'fonts/files/roboto-latin-wght-normal.woff2', '_headers'
 ]
 // Reject unexpected files in a reused build directory, including Pages Workers.
