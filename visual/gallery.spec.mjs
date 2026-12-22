@@ -1,3 +1,4 @@
+import {limits} from './limits.mjs'
 import {test,expect} from '@playwright/test'
 
 test.beforeEach(async({page,baseURL})=>{
@@ -10,6 +11,23 @@ async function capture(page,name){
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))
   })
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize().width)
+  if(process.env.ALETHEIA_RECORD==='1'){
+    // Assert and report exactly the same bytes. Capture the control separately.
+    const options={fullPage:true,animations:'disabled',caret:'hide'}
+    const info=test.info()
+    info.annotations.push({type:'browser',description:page.context().browser().version()})
+    const actual=await page.screenshot(options)
+    await info.attach(name,{body:actual,contentType:'image/png'})
+    expect.soft(actual).toMatchSnapshot(name+'.png',limits)
+    if(name==='buttons'){
+      const button=page.locator('.sample button')
+      await button.evaluate(el=>el.style.background='#bc2859')
+      try{
+        await info.attach('control',{body:await page.screenshot(options),contentType:'image/png'})
+      }finally{await button.evaluate(el=>el.style.removeProperty('background'))}
+    }
+    return
+  }
   await expect(page).toHaveScreenshot(name+'.png',{fullPage:true})
 }
 

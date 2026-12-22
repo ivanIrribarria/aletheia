@@ -1,8 +1,17 @@
 import {defineConfig} from 'vite'
-import {createReadStream} from 'node:fs'
+import {createReadStream,readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+
+const report=JSON.parse(readFileSync('visual/evidence/report.json','utf8'))
+const current=report.rows.every(row=>{
+  const baseline=readFileSync('visual/baseline/win32/'+row.base)
+  return createHash('sha256').update(baseline).digest('hex')===row.hash
+})
+if(!current&&process.env.CF_PAGES)throw Error('Refresh the visual report with npm run visual:record')
 
 export default defineConfig({
   publicDir:false,
+  define:{__VISUAL_CURRENT__:JSON.stringify(current)},
   build:{rollupOptions:{input:['index.html','cv.html']}},
   plugins:[{
     name:'aletheia-static',

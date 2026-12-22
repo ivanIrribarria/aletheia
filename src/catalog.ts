@@ -10,7 +10,8 @@ export const rows=[
 ['QA Lead','QA Lead','¿Publicamos esta versión?','Should we ship?','Bloquear si hay sobreventa o se rompe el contrato móvil. Documentar los riesgos pendientes, quién los acepta y cuándo revertir el despliegue.','Block overselling and broken mobile contracts. Document remaining risks, who accepts them and when to roll back.','Release criteria · Risk matrix · Rollback']
 ,
 ['Resiliencia','Resilience','¿Y si el pago tarda demasiado?','What if payment times out?','Simular un cobro aceptado cuya respuesta se pierde. Reintentar con la misma referencia y reconciliar la operación con el proveedor simulado.','Simulate a successful charge whose response is lost. Retry with the same reference and reconcile with the mock provider.','WireMock · OpenTelemetry'],
-['Acceso','Access','¿Quién puede ver una reserva?','Who can view a booking?','Con dos cuentas de prueba, verificar en la API que solo el titular puede consultar su reserva.','With two test accounts, verify at the API boundary that only the owner can retrieve a booking.','API · RBAC']
+['Acceso','Access','¿Quién puede ver una reserva?','Who can view a booking?','Con dos cuentas de prueba, verificar en la API que solo el titular puede consultar su reserva.','With two test accounts, verify at the API boundary that only the owner can retrieve a booking.','API · RBAC'],
+['Visual Testing','Visual Testing','¿Detectamos un cambio de color?','Can we detect a color change?','Compara las capturas de la galería y de Proyectos con las referencias aprobadas. Un control independiente modifica el botón para comprobar que la prueba detecta el cambio.','Compare gallery and project screenshots with approved baselines. An independent control changes the button to verify detection.','Playwright · Chromium · pixelmatch']
 ]
 export const criteria=[
 'Una plaza, una reserva confirmada y un único identificador tras el reintento.|One seat, one confirmed booking and one ID after retry.',
@@ -23,11 +24,12 @@ export const criteria=[
 'Cada diagnóstico cita evidencia verificable. Sin evidencia, el caso va a revisión.|Each diagnosis cites verifiable evidence. Cases without evidence go to review.',
 'La decisión conserva enlaces a pruebas, responsable y plan de reversión.|The decision records test links, owner and rollback plan.',
 'Un solo cargo y una reserva confirmada tras la reconciliación.|One charge and one confirmed booking after reconciliation.',
-'La segunda cuenta no recibe datos de la reserva ajena.|The second account receives no data from the other booking.'
+'La segunda cuenta no recibe datos de la reserva ajena.|The second account receives no data from the other booking.',
+'Máximo de 40 píxeles distintos por captura. El control debe superar ese límite.|At most 40 different pixels per screenshot. The control must exceed that limit.'
 ]
 export const checks=['Sin sobreventa ni cobros duplicados|No overselling or duplicate charges','Contratos y permisos verificados|Contracts and permissions verified','Carga objetivo y recuperación validadas|Target load and recovery verified','Flujos críticos en web y móvil aprobados|Critical web and mobile flows passed','Responsable y plan de reversión definidos|Owner and rollback plan defined']
 
-export const anchors=['backend','contracts','performance-lab','events','native','hybrid','web','ai','lead','resilience','access']
+export const anchors=['backend','contracts','performance-lab','events','native','hybrid','web','ai','lead','resilience','access','visual']
 export const coverageRows=[
   ['Reservas y reintentos con PostgreSQL|Bookings and retries with PostgreSQL','Pruebas de pagos|Payment tests'],
   ['Editor OpenAPI y prueba de bookingId|OpenAPI editor and bookingId test','Compatibilidad entre versiones|Cross-version compatibility'],
@@ -39,9 +41,10 @@ export const coverageRows=[
   ['MiniLM y cuatro ejemplos locales|MiniLM and four local examples','Evaluación automática en CI|Automated CI evaluation'],
   ['Lista de comprobaciones manual|Manual checklist','Bloqueo automático de entregas|Automated release gates'],
   ['Reintento de cobro|Payment retry','Proveedor simulado con WireMock|Mock provider with WireMock'],
-  ['Titular y otra cuenta|Owner and second account','Autorización en la API|API authorization']
+  ['Titular y otra cuenta|Owner and second account','Autorización en la API|API authorization'],
+  ['Comparación en escritorio y móvil|Desktop and mobile comparison','Firefox y WebKit|Firefox and WebKit']
 ]
 
 export const suiteIds=['all','backend','contracts','performance','ai']
 export function reportLink(i:number){return '#ci/'+suiteIds[i===7?4:i+1]}
-export const kind=(i:number)=>i<3?'Pruebas en CI|CI tests':i===7?'IA local|Local AI':'Simulación|Simulation'
+export const kind=(i:number)=>i===11?'Pruebas locales|Local tests':i<3?'Pruebas en CI|CI tests':i===7?'IA local|Local AI':'Simulación|Simulation'

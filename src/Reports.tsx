@@ -1,4 +1,4 @@
-import {Panel,PageHeading,Button,Segments} from './ui'
+import {ActionLink,Panel,PageHeading,Button,Segments} from './ui'
 import {useLayoutEffect} from 'react'
 import {useLocale} from './locale'
 import {mountReports} from '../activity.js'
@@ -13,6 +13,7 @@ export default function Reports({suite,run}:{suite:number,run?:string}){
   return <section id="ci-page">
     <PageHeading title={t('Estado de las pruebas|Test status')}><small/></PageHeading>
     <Segments aria-label={t('Conjuntos de pruebas|Test suites')} id="suites" className="switches"/>
+    <ActionLink href="#visual">{t('Visual Testing · Informe local|Visual Testing · Local report')} →</ActionLink>
     <Panel id="activity">
       <div className="activityHead"><strong role="status"/><Button>{t('Actualizar|Refresh')}</Button></div>
       <small id="chartLabel"/><div id="runChart"/><div id="legend"/><div id="checked"/>

@@ -28,13 +28,13 @@ try{
   await check('#advanced textarea')
   await p.click('nav a[href="#lab"]')
   await check('.directory')
-  assert.equal(await p.locator('.directory a').count(),11)
+  assert.equal(await p.locator('.directory a').count(),12)
   await p.click('.directory a[href="#backend"]')
   await check('.apiMenu')
   await p.locator('.apiHead button').last().click()
   await p.click('.apiPath button')
   assert.match(await p.locator('.apiInfo').innerText(),/201/)
-  for(let i=1;i<11;i++){
+  for(let i=1;i<12;i++){
    await p.locator('#tabs button').nth(i).click()
    await p.waitForSelector('#tabs button:nth-of-type('+(i+1)+')[aria-pressed=true]')
    if(i===1){
@@ -46,6 +46,20 @@ try{
     assert.equal(await p.locator('.trace .stop').isVisible(),false)
     await p.click('.trace button.cta')
     await p.waitForSelector('.trace h3',{timeout:20000})
+   }else if(i===11){
+    await check('.comparison')
+    const slider=p.locator('.comparison input')
+    await slider.press('ArrowRight')
+    assert.equal(await slider.inputValue(),'51')
+    await p.click('.vTools button:last-child')
+    assert.equal(await slider.inputValue(),'0')
+    await p.locator('.visual .switches button').last().click()
+    await p.locator('.vTools button').first().click()
+    await check('.comparison.tall')
+    for(const button of await p.locator('.visual aside button').all()){
+      await button.click()
+      await p.locator('.comparison img').evaluateAll(imgs=>Promise.all(imgs.map(el=>el.decode())))
+    }
    }else{
     await p.click('#play')
     await check('#result code')
@@ -99,7 +113,7 @@ try{
   await check('.hero')
   for(const width of [320,390,1040]){
    await p.setViewportSize({width,height:810})
-   for(const [hash,sel] of [['ai','.trace'],['ci/performance','#suites'],['backend','.apiHead'],['lab','.directory'],['projects','#projects-page'],['home','.hero']]){
+   for(const [hash,sel] of [['visual','.comparison'],['ai','.trace'],['ci/performance','#suites'],['backend','.apiHead'],['lab','.directory'],['projects','#projects-page'],['home','.hero']]){
     await p.goto(base+'?lang=en#'+hash)
     console.log(width,hash)
     await check(sel)

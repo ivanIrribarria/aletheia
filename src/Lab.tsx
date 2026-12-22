@@ -1,3 +1,4 @@
+import {lazy} from 'react'
 import {Panel,PageHeading,Button,Segments,Choice,ActionLink} from './ui'
 import {useLayoutEffect,useRef,useState} from 'react'
 import {anchors,rows,criteria,coverageRows,reportLink,kind} from './catalog'
@@ -8,6 +9,8 @@ import {createDrop} from './drop.js'
 import {bookingGuide} from '../booking-guide.js'
 import {advanced} from '../advanced.js'
 import {setLanguage} from './runtime.js'
+
+const Visual=lazy(()=>import('./Visual'))
 
 function Tabs({i,preview}:{i:number,preview:(i:number)=>void}){
   const {lang,t}=useLocale()
@@ -68,9 +71,10 @@ export default function Lab({i}:{i:number}){
     <Tabs i={i} preview={setPreview}/>
     <div id="scope"><strong>{t(kind(i))}</strong><span>{t(done)}</span><span>{t('Pendiente · |Pending · ')}{t(next)}</span>
       {automated&&<ActionLink href={reportLink(i)}>{t('Ver informe|View report')} →</ActionLink>}
+      {i===11&&<ActionLink href="#ui">{t('Componentes|Components')} →</ActionLink>}
       {i===8&&<ActionLink href="#release">{t('Revisar entrega|Review release')} →</ActionLink>}
     </div>
-    {automated?<Engine key={i} i={i}/>:<Simulation key={i} i={i}/>}
+    {i===11?<Visual/>:automated?<Engine key={i} i={i}/>:<Simulation key={i} i={i}/>}
     <article aria-live="polite"><div><small>{row[lang]}</small><h3>{row[2+lang]}</h3><div id="tools">{row[6]}</div></div>
       <div><p>{row[4+lang]}</p><strong>{t('Criterio de aceptación|Acceptance criterion')}</strong><p>{t(criteria[i])}</p></div></article>
   </section>

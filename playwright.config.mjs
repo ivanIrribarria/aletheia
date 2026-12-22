@@ -1,3 +1,4 @@
+import {limits} from './visual/limits.mjs'
 import {defineConfig} from '@playwright/test'
 
 export default defineConfig({
@@ -15,7 +16,7 @@ export default defineConfig({
     {name:'desktop',use:{viewport:{width:1360,height:900}}},
     {name:'mobile',use:{viewport:{width:390,height:844}}}
   ],
-  expect:{toHaveScreenshot:{animations:'disabled',caret:'hide',threshold:0.12,maxDiffPixels:40}},
+  expect:{toHaveScreenshot:{animations:'disabled',caret:'hide',...limits}},
   webServer:{
     command:'npm run preview -- --host 127.0.0.1 --port 4189 --strictPort',
     url:'http://127.0.0.1:4189',reuseExistingServer:false

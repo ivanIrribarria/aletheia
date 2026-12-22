@@ -8,7 +8,7 @@ Use Node 22.20 and `npm ci`, then `npm run dev`. Run `npm run check` for TypeScr
 
 React mounts one view per link. Start at [Labs](https://aletheia-qa.pages.dev/#lab), [Reports](https://aletheia-qa.pages.dev/#ci), [Projects](https://aletheia-qa.pages.dev/#projects) or [QA Lead](https://aletheia-qa.pages.dev/#release). Add `?lang=en` before the hash for English. The TypeScript views in `src/` reuse JavaScript lab and reporting engines. The CV is a separate React entry point. Shared buttons, links, segment groups, language controls, headings, panels and selects live in `src/ui.tsx`. Use primary for the main action and secondary for supporting actions. Use links for navigation. The DOM engines use the same data attributes through `src/runtime.js`. Shared materials and interaction states live in `src/ui.css`, with page layouts in the lower-priority CSS layer in `style.css`.
 
-Eleven interactive examples run locally. They do not execute server tests, consume API tokens or dispatch CI jobs.
+Twelve interactive examples run locally. They do not execute server tests, consume API tokens or dispatch CI jobs.
 
 [Portfolio](https://aletheia-qa.pages.dev/) · [Profile](https://aletheia-qa.pages.dev/cv?lang=en) · [English CV](https://aletheia-qa.pages.dev/cv-en.pdf) · [CV en español](https://aletheia-qa.pages.dev/cv-es.pdf)
 
@@ -51,8 +51,14 @@ Connect the repository through Git integration. Use the Free plan, production br
 
 Open [Components](https://aletheia-qa.pages.dev/#ui) from the footer. The bilingual gallery uses the production React primitives. Try `#ui/buttons`, `#ui/segments`, `#ui/forms`, `#ui/panels` and `#ui/status`. Copied JSX assumes imports from `src/ui.tsx` and React's `useState` for interactive examples. Samples run in memory.
 
-After `npm ci`, install the pinned browser once with `npx playwright install chromium --only-shell`. Run `npm run test:visual` to build and compare 14 screenshots across 12 tests in Chromium at 1360×900 and 390×844. The suite blocks external requests and disables animation for repeatability. It runs locally on demand. No browser binaries, reports or reference images are included in the Pages build.
+After `npm ci`, install the pinned browser once with `npx playwright install chromium --only-shell`. Run `npm run test:visual` to build and compare 14 screenshots across 12 tests in Chromium at 1360×900 and 390×844. The suite blocks external requests and disables animation for repeatability. It runs locally on demand. The public site includes the visual lab’s selected screenshots and summary. Browser binaries, traces and the Playwright HTML report stay local.
 
 Use `npm run visual:report` to open the local HTML report. Review expected, actual and diff images on failure. The comparison allows 40 differing pixels at a per-pixel threshold of 0.12. Missing references fail the check. Windows references are committed in `visual/baseline/win32`. Other operating systems require their own reviewed baselines due to font rendering differences.
 
 For an intentional design change, use e.g. `npm run visual:update -- --grep buttons` to update just the relevant cases. Inspect changes and rerun `npm run test:visual` before committing references. Use `npm run visual:update` only when intentionally creating or replacing the full set.
+
+## Visual Testing lab
+
+[Visual Testing](https://aletheia-qa.pages.dev/#visual) shows a dated local run. On Windows, run `npm run visual:record` after installing the browser. The command builds the app, runs the same 12 tests in recording mode and builds again on success. Commit the reviewed files in `visual/evidence` to publish a new run. Normal comparisons and baseline updates do not publish results. A changed baseline invalidates the report until the next recording.
+
+Recording uses the same screenshot buffer for Playwright's snapshot assertion and pixelmatch. Identical decoded images reuse the baseline. A zero count means no differences above the color threshold, even if raw pixels differ. Two extra captures deliberately recolor the sample button, one per viewport. They must exceed the limit and are excluded from suite totals. The reporter requires all 16 captures at their expected dimensions. Incomplete runs or changed dimensions require checking the local failure before replacing the report.

@@ -7,6 +7,7 @@
     "test:ui": "node scripts/navigation.mjs",
     "test:visual": "npm run build && playwright test",
     "visual:update": "npm run build && playwright test --update-snapshots=all",
+    "visual:record": "npm run build && node scripts/record.mjs && npm run build",
     "visual:report": "playwright show-report --host 127.0.0.1",
     "preview": "vite preview",
     "build": "node scripts/build.mjs"
@@ -17,7 +18,9 @@
     "@types/react-dom": "^19.3.0",
     "ajv": "8.20.0",
     "onnxruntime-web": "1.22.0",
+    "pixelmatch": "8.0.0",
     "playwright-core": "^1.66.1",
+    "pngjs": "7.0.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.8"
   },

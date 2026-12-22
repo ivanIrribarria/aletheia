@@ -1,0 +1,269 @@
+{
+  "date": "2026-12-22T22:09:42.868Z",
+  "duration": 13357,
+  "platform": "win32",
+  "playwright": "1.66.1",
+  "chromium": "161.0.8219.4",
+  "threshold": 0.12,
+  "maxDiffPixels": 40,
+  "total": 12,
+  "passed": 12,
+  "rows": [
+    {
+      "cx": 0,
+      "cy": 0,
+      "device": "desktop",
+      "name": "buttons",
+      "base": "desktop/buttons.png",
+      "hash": "86c3bb4657c6b21aa5336d4d0f0f805c57965d83b7c63bafef1c14fc78622be3",
+      "width": 1360,
+      "height": 931,
+      "viewport": {
+        "width": 1360,
+        "height": 900
+      },
+      "pixels": 0,
+      "same": true
+    },
+    {
+      "cx": 804,
+      "cy": 433,
+      "device": "desktop",
+      "name": "control",
+      "base": "desktop/buttons.png",
+      "hash": "86c3bb4657c6b21aa5336d4d0f0f805c57965d83b7c63bafef1c14fc78622be3",
+      "width": 1360,
+      "height": 931,
+      "viewport": {
+        "width": 1360,
+        "height": 900
+      },
+      "pixels": 4185,
+      "same": false
+    },
+    {
+      "cx": 0,
+      "cy": 0,
+      "device": "desktop",
+      "name": "disabled",
+      "base": "desktop/disabled.png",
+      "hash": "6bb9be5a9393fb4b151f06b3a6102cb3677a8be0bb66067c29696937d4a59e00",
+      "width": 1360,
+      "height": 931,
+      "viewport": {
+        "width": 1360,
+        "height": 900
+      },
+      "pixels": 0,
+      "same": true
+    },
+    {
+      "cx": 0,
+      "cy": 0,
+      "device": "desktop",
+      "name": "segments",
+      "base": "desktop/segments.png",
+      "hash": "96a943799178f062e6f2f7c9872e845055e9bdf489ce1d2cfc1442c0343aa343",
+      "width": 1360,
+      "height": 1034,
+      "viewport": {
+        "width": 1360,
+        "height": 900
+      },
+      "pixels": 0,
+      "same": true
+    },
+    {
+      "cx": 0,
+      "cy": 0,
+      "device": "desktop",
+      "name": "forms",
+      "base": "desktop/forms.png",
+      "hash": "2c17145eff2647646ac442249375c6a9bc9e767da9eaa0d8dece72fa5dcafc2c",
+      "width": 1360,
+      "height": 967,
+      "viewport": {
+        "width": 1360,
+        "height": 900
+      },
+      "pixels": 0,
+      "same": true
+    },
+    {
+      "cx": 0,
+      "cy": 0,
+      "device": "desktop",
+      "name": "panels",
+      "base": "desktop/panels.png",
+      "hash": "0c2e71b15f211d5bbbd427ff73aeff65a8f3946ca8a7d79e92685c26714e86bb",
+      "width": 1360,
+      "height": 900,
+      "viewport": {
+        "width": 1360,
+        "height": 900
+      },
+      "pixels": 0,
+      "same": true
+    },
+    {
+      "cx": 0,
+      "cy": 0,
+      "device": "desktop",
+      "name": "status",
+      "base": "desktop/status.png",
+      "hash": "a1ad145fd54f92ef7a63386073287afefadaac337f2dfdece51cf8337523449b",
+      "width": 1360,
+      "height": 931,
+      "viewport": {
+        "width": 1360,
+        "height": 900
+      },
+      "pixels": 0,
+      "same": true
+    },
+    {
+      "cx": 0,
+      "cy": 0,
+      "device": "desktop",
+      "name": "projects-en",
+      "base": "desktop/projects-en.png",
+      "hash": "4dc605d4f3668cf41fb502854006fcbfd9415af973bef2801e04c2fc4a6cd116",
+      "width": 1360,
+      "height": 900,
+      "viewport": {
+        "width": 1360,
+        "height": 900
+      },
+      "pixels": 0,
+      "same": true
+    },
+    {
+      "cx": 0,
+      "cy": 0,
+      "device": "mobile",
+      "name": "buttons",
+      "base": "mobile/buttons.png",
+      "hash": "44de7bd3acdff84a878150f20d7181d3189425137fcade494d831c2f5b3f498b",
+      "width": 390,
+      "height": 1282,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": 0,
+      "same": false
+    },
+    {
+      "cx": 194,
+      "cy": 616,
+      "device": "mobile",
+      "name": "control",
+      "base": "mobile/buttons.png",
+      "hash": "44de7bd3acdff84a878150f20d7181d3189425137fcade494d831c2f5b3f498b",
+      "width": 390,
+      "height": 1282,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": 4147,
+      "same": false
+    },
+    {
+      "cx": 0,
+      "cy": 0,
+      "device": "mobile",
+      "name": "disabled",
+      "base": "mobile/disabled.png",
+      "hash": "b671465839d0c345a2e1ecaae5787d15860ef83b6b7b3df0dd732df119100b0d",
+      "width": 390,
+      "height": 1282,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": 0,
+      "same": false
+    },
+    {
+      "cx": 0,
+      "cy": 0,
+      "device": "mobile",
+      "name": "segments",
+      "base": "mobile/segments.png",
+      "hash": "782f915cca85fd1a242cf1abc7bf071a2cb6ed4e6227b8c47af732f29707446c",
+      "width": 390,
+      "height": 1386,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": 0,
+      "same": true
+    },
+    {
+      "cx": 0,
+      "cy": 0,
+      "device": "mobile",
+      "name": "forms",
+      "base": "mobile/forms.png",
+      "hash": "c5dd7479a7d2ab2e698ca514d701ad67842e57f8a1a80367d1d0f5bbe5f9e0da",
+      "width": 390,
+      "height": 1229,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": 0,
+      "same": true
+    },
+    {
+      "cx": 0,
+      "cy": 0,
+      "device": "mobile",
+      "name": "panels",
+      "base": "mobile/panels.png",
+      "hash": "fbbd0ac8584bac3547d7449304496b08d6d93da7908b9bd3e7f44d405ce7e1df",
+      "width": 390,
+      "height": 1117,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": 0,
+      "same": false
+    },
+    {
+      "cx": 0,
+      "cy": 0,
+      "device": "mobile",
+      "name": "status",
+      "base": "mobile/status.png",
+      "hash": "0606f717ec83c5823db0a1994934056f7ad17c4de34ac2f092b261ae9832fa25",
+      "width": 390,
+      "height": 1148,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": 0,
+      "same": true
+    },
+    {
+      "cx": 0,
+      "cy": 0,
+      "device": "mobile",
+      "name": "projects-en",
+      "base": "mobile/projects-en.png",
+      "hash": "9d4754c1249e52e3a58322e1adc77f823752325bc8e12ad4b32aae9c41e3cab8",
+      "width": 390,
+      "height": 1133,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": 0,
+      "same": false
+    }
+  ]
+}

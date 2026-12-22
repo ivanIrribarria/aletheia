@@ -33,7 +33,7 @@ function check(dir, prefix='') {
     const path = join(dir,name)
     const stat = lstatSync(path)
     if (stat.isDirectory()) check(path,prefix+name+'/')
-    else if (!stat.isFile() || (!files.includes(prefix+name)&&!previous.includes(prefix+name)&&!/^assets\/[\w.-]+\.(js|css|svg|woff2)$/.test(prefix+name))) throw Error('Unexpected output: '+path)
+    else if (!stat.isFile() || (!files.includes(prefix+name)&&!previous.includes(prefix+name)&&!/^assets\/[\w.-]+\.(js|css|svg|png|woff2)$/.test(prefix+name))) throw Error('Unexpected output: '+path)
   }
 }
 mkdirSync(out,{recursive:true})
