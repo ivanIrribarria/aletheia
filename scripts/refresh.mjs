@@ -29,7 +29,8 @@ export async function refresh(file){
     for(const counts of Object.values(groups)){
       if(!Array.isArray(counts)||counts.length!==3||!counts.every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Invalid counts')
     }
-    const data={id:current.id,attempt:current.run_attempt,sha:current.head_sha,date:current.updated_at,status:current.conclusion,groups,k6}
+    const samples=(job?.steps||[]).map(step=>step.name).filter(name=>/^HTTP (lastSeat|simultaneousRetry|rejectsBadRequests) · \[/.test(name))
+    const data={id:current.id,attempt:current.run_attempt,sha:current.head_sha,date:current.updated_at,status:current.conclusion,groups,k6,samples}
     await writeFile(file,'const bookingReport = '+JSON.stringify(data,null,2)+'\n')
     console.log('Booking API',data.id,data.status)
   }catch(e){

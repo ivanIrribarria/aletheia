@@ -38,6 +38,38 @@ output{text-align:center;min-width:145px}
 #result code{overflow-wrap:anywhere;min-width:0}
 #result b,#evidence a,#evidence b{color:#006877}
 #result b.failed{color:#a72933}
+#booking{margin:20px 0;padding:clamp(14px,3vw,34px);border:1px solid white;border-radius:22px;background:#ffffffbc;font-size:15px}
+#booking .inputs button{border:1px solid var(--rule);border-radius:12px;padding:12px;font-weight:600}
+#booking .inputs button[aria-pressed=true]{background:var(--ink);color:white}
+#booking p{max-width:85ch;margin:6px 0 15px}
+.bookingIntro{margin:20px 0;padding:14px 18px 1px;border-radius:14px;background:linear-gradient(110deg,#cdf7fa,#edfafa)}
+#booking small{color:#075c67;overflow-wrap:anywhere;letter-spacing:.04em}
+.exchange{border-top:1px solid var(--rule)}
+.exchange summary{display:grid;grid-template-columns:14px 52px 1fr auto auto;gap:12px;align-items:center;padding:15px 4px;cursor:pointer}
+.exchange summary::-webkit-details-marker{display:none}
+.exchange summary:before{content:'›';font-size:22px;color:var(--accent);line-height:1;transition:transform .18s}
+.exchange[open] summary:before{transform:rotate(90deg)}
+.exchange summary b{font:600 13px Consolas,monospace;color:#026876}
+.exchange summary strong{background:#d7f6ef;color:#036456;border-radius:8px;padding:3px 9px}
+.exchange .expectedError{color:#864607;background:#ffedcf}
+.exchange summary small{min-width:64px;text-align:right}
+.exchange summary:hover,.exchange[open] summary{color:#006173}
+.exchangeBody{padding:0 12px 18px}
+.exchangeBody b{display:block;color:#006471;font-size:14px;margin-top:12px}
+.payloads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.payloads>div{background:#eef7f9;border-radius:12px;padding:14px}
+.payloads pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;font:14px/1.6 Consolas,monospace}
+#booking .feedback{margin-bottom:10px}
+#booking .feedback+p{font-size:13px;color:#425b65;margin-bottom:0}
+#evidence>div+div a{font-size:13px}
+@media(max-width:680px){
+.payloads{grid-template-columns:minmax(0,1fr)}
+.exchangeBody{padding-inline:0}
+.exchange summary{grid-template-columns:10px 38px 1fr auto;gap:6px;font-size:14px}
+.exchange summary small{grid-column:3/5;text-align:left}
+#booking .inputs{gap:7px}
+#booking .inputs button{padding:10px;font-size:14px}
+}
 #ci{margin-top:46px}
 #coverage,#activity{background:#ffffffab;border:1px solid white;box-shadow:0 10px 28px #1458770b;border-radius:18px;margin:18px 0;padding:16px clamp(14px,2.4vw,30px);font-size:15px}
 #coverage summary{cursor:pointer;color:#006471;font-weight:600}

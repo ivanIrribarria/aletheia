@@ -42,6 +42,12 @@ const labs=[
 const states=labs.map(()=>({variant:0,run:false}))
 function renderLab(){
   q('#profile').href='cv.html'+(lang?'?lang=en':'')
+  const guided=index===0&&typeof bookingGuide==='function'&&q('#booking')
+  if(q('#booking'))q('#booking').hidden=!guided
+  if(guided){
+    q('#advanced').hidden=q('#demo').hidden=true
+    return bookingGuide()
+  }
   const custom=[1,2,7].includes(index)
   q('#advanced').hidden=!custom
   q('#demo').hidden=custom
@@ -103,6 +109,16 @@ function renderReport(){
   for(const [key,[pass,fail,skip]] of groups){
     const line=add(list,'div',names[key]?t(names[key]):key)
     add(line,'b',pass+' / '+(pass+fail+skip))
+    if(typeof bookingCases!=='undefined'&&bookingCases.includes(key)){
+      const inspect=add(line,'a',t('Ver peticiones ↑|Inspect requests ↑'))
+      inspect.href='#backend'
+      inspect.onclick=()=>{
+        bookingView.case=bookingCases.indexOf(key)
+        bookingView.local=false
+        select(0)
+        q('#lab').scrollIntoView()
+      }
+    }
   }
   measured(q('#performance'))
 }

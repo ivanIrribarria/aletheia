@@ -18,7 +18,7 @@ for(const [file,expected] of Object.entries({
 const files = [
   ...runtime,'trace-ui.js','trace/model_quantized.onnx','trace/vocab.txt','trace/worker.mjs',
   'trace/LICENSE-model.txt','trace/LICENSE-runtime.txt','trace/NOTICE.txt',
-  'activity.js','advanced.js','validators.js','cv.html','cv.js','cv-es.pdf','cv-en.pdf',
+  'booking-guide.js','activity.js','advanced.js','validators.js','cv.html','cv.js','cv-es.pdf','cv-en.pdf',
   'index.html', 'style.css', 'app.js', 'scenes.js', 'aletheia.svg', 'labs.js', 'booking-report.js',
   'fonts/LICENSE', 'fonts/files/roboto-latin-wght-normal.woff2', '_headers'
 ]

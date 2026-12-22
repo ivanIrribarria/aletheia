@@ -104,7 +104,8 @@ function liveReport(run,jobs){
   const count=n=>Number.isSafeInteger(n)&&n>=0
   if(!groups||Array.isArray(groups)||typeof groups!=='object'||!Object.values(groups).every(a=>Array.isArray(a)&&a.length===3&&a.every(count)))throw Error('JUnit')
   if(k6&&(!Array.isArray(k6.times)||k6.times.length!==4||!k6.times.every(n=>Number.isFinite(n)&&n>=0)||![k6.requests,k6.errors,k6.failed].every(count)))throw Error('k6')
-  return {id:run.id,attempt:run.run_attempt,sha:run.head_sha,date:run.updated_at,status:run.conclusion,groups,k6}
+  const samples=(job?.steps||[]).map(step=>step.name).filter(name=>/^HTTP (lastSeat|simultaneousRetry|rejectsBadRequests) · \[/.test(name))
+  return {id:run.id,attempt:run.run_attempt,sha:run.head_sha,date:run.updated_at,status:run.conclusion,groups,k6,samples}
 }
 async function syncActivity(force=false){
   const s=monitor
@@ -122,6 +123,7 @@ async function syncActivity(force=false){
       if(report){
         currentReport=report
         renderReport()
+        if(index===0&&typeof updateBookingSample==='function')updateBookingSample()
         if(index===2&&q('#advanced .real'))measured(q('#advanced .real'))
       }
     }
