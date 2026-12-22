@@ -24,6 +24,16 @@ class BookingTest {
     JsonNode contract;
     Response spec;
 
+    private final java.util.List<Object[]> exchanges = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private int iteration = 1;
+
+    @AfterEach void saveHttp(TestInfo test) throws Exception {
+        var name = test.getTestMethod().orElseThrow().getName();
+        var out = java.nio.file.Path.of("target", "http");
+        java.nio.file.Files.createDirectories(out);
+        mapper.writeValue(out.resolve(name + "-" + iteration + ".json").toFile(), exchanges);
+    }
+
     // One verified exchange per scenario. Only synthetic identifiers and numbers leave CI.
     void record(String name, String a, String b, String id, Response... responses) throws Exception {
         var trace = mapper.createArrayNode().add(a).add(b).add(id);
@@ -35,13 +45,19 @@ class BookingTest {
         db.update("DELETE FROM bookings");
         db.update("UPDATE events SET remaining=1 WHERE id=1");
         spec = given().port(port).get("/openapi.json");
+        exchanges.add(new Object[]{0, null, spec.statusCode(), spec.time(), null, spec.contentType()});
         contract = mapper.readTree(spec.then().statusCode(200).extract().asString());
     }
 
     Response post(int event, String key) {
         var request = given().port(port);
         if (key != null) request.header("Idempotency-Key", key);
-        return request.post("/events/" + event + "/bookings");
+        var response = request.post("/events/" + event + "/bookings");
+        JsonNode body = null;
+        try { body = mapper.readTree(response.asString()); }
+        catch (java.io.IOException ignored) { /* malformed responses have no publishable fields */ }
+        exchanges.add(new Object[]{event, key, response.statusCode(), response.time(), body, response.contentType()});
+        return response;
     }
 
     JsonSchema schema(int status) {
@@ -57,6 +73,7 @@ class BookingTest {
     }
 
     void race(boolean retry, RepetitionInfo repetition) throws Exception {
+        iteration = repetition.getCurrentRepetition();
         String a = UUID.randomUUID().toString();
         String b = retry ? a : UUID.randomUUID().toString();
         var gate = new CyclicBarrier(2);

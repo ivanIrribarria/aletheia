@@ -2,7 +2,7 @@ name: Booking API
 on:
   push:
     branches: [main]
-    paths: ['backend/**', '.github/workflows/booking.yml', 'scripts/report.py', 'performance/**']
+    paths: ['backend/**', '.github/workflows/booking.yml', 'scripts/report.py', 'scripts/archive.py', 'performance/**']
   pull_request:
     paths: ['backend/**', '.github/workflows/booking.yml']
   workflow_dispatch:
@@ -11,6 +11,7 @@ permissions:
 jobs:
   booking:
     outputs:
+      archive: ${{ steps.archive.outputs.archive }}
       report: ${{ steps.summary.outputs.report }}
       perf: ${{ steps.load.outputs.k6 }}
       lastSeat: ${{ steps.summary.outputs.lastSeat }}
@@ -41,9 +42,45 @@ jobs:
           trap 'kill $! || true' EXIT
           curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/openapi.json >/dev/null
           docker exec db psql -U athene -c "UPDATE events SET remaining=100 WHERE id=1"
-          docker run --rm -i --network host grafana/k6:0.57.0 run --quiet - < performance/booking.js | tee /tmp/perf || status=$?
+          docker run --rm -i --network host grafana/k6:0.57.0 run --log-format raw --log-output stdout --quiet - < performance/booking.js | tee /tmp/perf || status=$?
           grep '^k6=' /tmp/perf >> "$GITHUB_OUTPUT"
           exit ${status:-0}
+      - name: Prepare public request report
+        id: archive
+        if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: python3 scripts/archive.py
+  publish:
+    needs: booking
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.booking.outputs.archive != ''
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    concurrency: booking-report-writer
+    steps:
+      - name: Save synthetic request report
+        env:
+          REPORT: ${{ needs.booking.outputs.archive }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch=codex/booking-reports
+          git init -q -b "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          gh auth setup-git
+          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
+            git fetch --depth 1 origin "$branch"
+            git checkout -q -B "$branch" FETCH_HEAD
+          fi
+          file="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+          test ! -e "$file" && test ! -L "$file" || exit 1
+          printf '%s' "$REPORT" | base64 -d | gzip -dc > "$file"
+          jq -e --arg sha "$GITHUB_SHA" '.sha == $sha and (.cases | type == "object")' "$file" >/dev/null
+          git add -- "$file"
+          git commit -qm "[skip ci] Booking report $GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          git push origin "HEAD:refs/heads/$branch"
   evidence:
     needs: booking
     if: always() && needs.booking.outputs.report != ''

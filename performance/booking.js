@@ -12,6 +12,12 @@ export default function(){
   const key='00000000-0000-4000-8000-'+String(exec.scenario.iterationInTest).padStart(12,'0')
   const send=()=>http.post('http://127.0.0.1:8080/events/1/bookings',null,{headers:{'Idempotency-Key':key},timeout:'3s'})
   const first=send(),retry=send()
+  function fields(response){
+    let body=null
+    try { body=response.json() } catch {}
+    return [1,key,response.status,Number(response.timings.duration.toFixed(2)),body,response.headers['Content-Type']]
+  }
+  console.log('pair='+JSON.stringify([exec.scenario.iterationInTest,fields(first),fields(retry)]))
   check(first,{
     created:r=>r.status===201,
     replay:r=>retry.status===200 && Boolean(r.json('bookingId')) && r.json('bookingId')===retry.json('bookingId')
