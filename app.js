@@ -175,6 +175,7 @@ function select(i){
 
   const changed=index!==i
   index=i
+  if(typeof showScope==='function')showScope()
   renderLab()
   preview(i)
   if(changed){
@@ -188,7 +189,7 @@ function select(i){
   moveDrop(changed)
   const r=rows[i]
   q('#topic').textContent=r[lang]
-  q('h3').textContent=r[2+lang]
+  q('article h3').textContent=r[2+lang]
   q('#method').textContent=r[4+lang]
   q('#tools').textContent=r[6]
   q('#criterion').textContent=t(criteria[i])
@@ -229,6 +230,7 @@ function translate(i){
   select(index)
   verdict()
   renderReport()
+  if(typeof showActivity==='function')showActivity()
 }
 translate(new URLSearchParams(location.search).get('lang')==='en'?1:0)
 openSection()

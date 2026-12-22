@@ -12,9 +12,10 @@
 <script defer src="advanced.js"></script>
 <script defer src="trace-ui.js"></script>
 <script defer src="labs.js"></script>
+<script defer src="activity.js"></script>
 <script defer src="app.js"></script>
 <header><a class="brand" href="#home" aria-label="Aletheia"><img src="aletheia.svg" width="46" height="46" alt="">Alethe<span>ia</span></a>
-<nav><a href="#lab" data-t="Laboratorio|Lab"></a><a href="#ci" data-t="Resultados|Results"></a><a href="#projects" data-t="Proyectos|Projects"></a><a href="#release">QA Lead</a><a id="profile" href="cv.html" data-t="Perfil y CV ↗|Profile & CV ↗"></a></nav>
+<nav><a href="#lab" data-t="Laboratorio|Lab"></a><a href="#ci" data-t="Estado y pruebas|Status & tests"></a><a href="#projects" data-t="Proyectos|Projects"></a><a href="#release">QA Lead</a><a id="profile" href="cv.html" data-t="Perfil y CV ↗|Profile & CV ↗"></a></nav>
 <div class="languages"><button lang="es">ES</button><button lang="en">EN</button></div></header>
 <main id="home">
 <section class="hero">
@@ -29,7 +30,9 @@
 </div></section>
 <section id="lab">
 <div class="heading"><h2 data-t="Laboratorio Aletheia|Aletheia lab"></h2><small data-t="01 / Plan de pruebas|01 / Test plan"></small></div>
+<details id="coverage"><summary></summary><div></div></details>
 <div id="tabs"></div>
+<div id="scope"></div>
 <div id="advanced" hidden></div>
 <div id="demo">
 <small data-t="Simulación en tu navegador · Datos de ejemplo|Browser simulation · Sample data"></small>
@@ -39,7 +42,8 @@
 </div>
 <article aria-live="polite"><div><small id="topic"></small><h3></h3><div id="tools"></div></div><div><p id="method"></p><strong data-t="Criterio de aceptación|Acceptance criterion"></strong><p id="criterion"></p></div></article>
 </section>
-<section id="ci"><div class="heading"><h2 data-t="Resultados de pruebas|Test results"></h2><small>GitHub Actions · Booking API</small></div>
+<section id="ci"><div class="heading"><h2 data-t="Estado de las pruebas|Test status"></h2><small>GitHub Actions · Booking API</small></div>
+<div id="activity"><div class="activityHead"><strong role="status"></strong><button type="button" data-t="Actualizar|Refresh"></button></div><div id="steps"></div><div id="checked"></div></div>
 <div id="evidence"></div>
 <div id="performance"></div>
 </section>

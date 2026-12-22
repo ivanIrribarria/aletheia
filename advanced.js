@@ -80,8 +80,9 @@ function contractEditor(root){
   editor.oninput=validate
   editor.value=draft.json??JSON.stringify(samples[draft.status],null,2)
   validate()
-  const link=element(root,'a',t('Consultar contrato ↗|View contract ↗'))
-  link.href='https://github.com/ivanIrribarria/aletheia/blob/main/backend/src/main/resources/static/openapi.json'
+  const spec=element(root,'details','','spec')
+  element(spec,'summary',t('Consultar contrato OpenAPI|View OpenAPI contract'))
+  element(spec,'pre',typeof bookingSpec==='undefined'?t('Recarga para ver el contrato.|Reload to see the contract.'):JSON.stringify(bookingSpec,null,2)).tabIndex=0
   element(root,'p',t('Validación local del cuerpo con Ajv. Los identificadores numéricos se limitan a enteros seguros de JavaScript.|Local body validation with Ajv. Numeric IDs are limited to JavaScript safe integers.'))
 }
 function bars(parent,times,goal){
@@ -99,8 +100,9 @@ function bars(parent,times,goal){
 }
 function measured(root){
   root.replaceChildren()
-  const data=bookingReport.k6
-  element(root,'small',t('Medición real · k6 en GitHub Actions|Measured · k6 on GitHub Actions'))
+  const report=typeof currentReport==='undefined'?bookingReport:currentReport
+  const data=report.k6
+  element(root,'small',t('Medición real · k6|Measured · k6')+' · #'+report.id+' · '+report.date.slice(0,10))
   if(!data)return element(root,'p',t('Sin mediciones en esta ejecución.|No measurements in this run.'))
   const chart=element(root,'div')
   bars(chart,data.times,300)

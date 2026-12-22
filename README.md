@@ -22,7 +22,7 @@ Model source and licenses are listed in [NOTICE](trace/NOTICE.txt). The static b
 
 ## Test evidence
 
-The read-only workflow extracts per-case JUnit counts (passed, failed, skipped) into the evidence job name. No raw logs or environment properties are copied. At build time, Pages reads public GitHub Actions metadata for main. If unavailable, it keeps the dated snapshot committed in `booking-report.js`. Run `node scripts/refresh.mjs` to update that snapshot locally. Manual CI runs become visible on the next Pages build. No visitor requests GitHub data.
+The read-only workflow extracts per-case JUnit counts (passed, failed, skipped) into the evidence job name. No raw logs or environment properties are copied. At build time, Pages reads public GitHub Actions metadata for main. If unavailable, it keeps the dated snapshot committed in `booking-report.js`. Run `node scripts/refresh.mjs` to update that snapshot locally. While the status panel is visible, the browser checks public GitHub Actions run and step metadata for main without credentials or a referrer. No input from labs is sent. The dated snapshot remains available offline or if rate limited.
 
 ## Booking service
 

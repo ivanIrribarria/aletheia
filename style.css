@@ -39,6 +39,28 @@ output{text-align:center;min-width:145px}
 #result b,#evidence a,#evidence b{color:#006877}
 #result b.failed{color:#a72933}
 #ci{margin-top:46px}
+#coverage,#activity{background:#ffffffab;border:1px solid white;box-shadow:0 10px 28px #1458770b;border-radius:18px;margin:18px 0;padding:16px clamp(14px,2.4vw,30px);font-size:15px}
+#coverage summary{cursor:pointer;color:#006471;font-weight:600}
+.caseRow{display:grid;grid-template-columns:1fr 2fr 2fr;gap:14px;border-top:1px solid var(--rule);padding:12px 0}
+#coverage>div{margin-top:14px}
+.caseRow:hover{background:#d6f8fa80}
+#scope,.activityHead,.step{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+#scope{font-size:14px;margin:14px 0}
+#scope strong{padding:4px 10px;background:#d3f6f7;border-radius:9px;color:#045e68}
+#scope span:last-of-type,.caseRow span:last-child,#checked{color:#45606c}
+#scope a{margin-left:auto;color:#006877;font-weight:600}
+.activityHead,.step{justify-content:space-between}
+.activityHead strong{font-size:19px}
+.activityHead button{border:1px solid var(--rule);border-radius:11px;font-weight:600}
+#steps>div:first-child,#checked{margin-top:12px;font-size:13px}
+#activity progress,.trace progress{width:100%;height:9px;accent-color:#008693}
+.step{padding:7px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.step b{font-size:14px}
+.step[data-state=success] b{color:#006877}
+.step[data-state=failure] b,.step[data-state=timed_out] b{color:#a12729}
+.step[data-state=in_progress]{background:#ccf7fc;padding:8px;border-radius:8px}
+.step[data-state=in_progress] b:before{content:'◉ ';color:#007785}
+@media(max-width:680px){.caseRow{grid-template-columns:1fr;gap:3px}#scope{align-items:flex-start;flex-direction:column}#scope a{margin:0}.step{font-size:13px}.activityHead strong{font-size:16px}}
 #evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px;align-items:center}
 #evidence h3{margin:12px 0}
 #evidence a{font-weight:600;text-decoration:underline;text-underline-offset:4px}
@@ -151,7 +173,9 @@ h1{font-size:clamp(39px,11vw,65px)}
 .trace button:disabled{opacity:.65;cursor:wait}
 .trace .stop{border:1px solid var(--rule)}
 .trace details{margin:16px 0}
-.trace summary{cursor:pointer;font-weight:600}
+.trace summary,.spec summary{cursor:pointer;font-weight:600}
+.spec summary{color:#006877}
+.spec pre{overflow:auto;max-height:46vh;padding:14px;background:#edf8fa;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
 .similarity{display:grid;grid-template-columns:minmax(0,200px) minmax(64px,1fr) 44px;gap:12px;align-items:center;font-size:15px;margin:10px 0}
 .similarity meter{width:100%;height:20px}
 .similarity meter::-webkit-meter-optimum-value{background:#008499}

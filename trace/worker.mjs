@@ -66,7 +66,10 @@ async function load(){
   const [weights,dictionary]=await Promise.all(['model_quantized.onnx','vocab.txt'].map(file=>fetch(new URL(file,import.meta.url))))
   if(!weights.ok||!dictionary.ok)throw Error('Resource unavailable')
   vocab=new Map((await dictionary.text()).split(/\r?\n/).map((token,id)=>[token,id]))
-  session=await ort.InferenceSession.create(await weights.arrayBuffer(),{executionProviders:['wasm']})
+  const buffer=await weights.arrayBuffer()
+  self.postMessage({phase:'init'})
+  session=await ort.InferenceSession.create(buffer,{executionProviders:['wasm']})
+  self.postMessage({phase:'references'})
   const vectors=await encode(classes.flat())
   references=classes.map(group=>group.map(()=>vectors.shift().vector))
 }
@@ -76,6 +79,7 @@ self.onmessage=async({data})=>{
     const start=performance.now()
     const results=[]
     for(const text of data.logs){
+      self.postMessage({phase:'analyse',done:results.length,total:data.logs.length})
       // Avoid biasing predictions towards inventory just because a URL says /bookings.
       const normal=text
         .replace(/^(?:GET|POST|PUT|PATCH|DELETE|HEAD)\s+\S+\s*(?:→|->)?\s*(\d{3})\s*$/gim,'HTTP $1')

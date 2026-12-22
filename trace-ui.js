@@ -11,6 +11,7 @@ function runTrace(text,examples){
   const s=traceState
   if(s.busy||!text.trim())return
   s.busy=true
+  s.progress={phase:s.ready?'analyse':'download',done:0,total:examples.length+1}
   s.failed=false
   s.result=null
   s.render()
@@ -20,11 +21,12 @@ function runTrace(text,examples){
     s.render()
   }
   try{
-    s.worker??=new Worker('trace/worker.mjs',{type:'module'})
+    s.worker??=new Worker('trace/worker.mjs?v=2',{type:'module'})
     s.timer=setTimeout(fail,120000)
     s.worker.onerror=fail
     s.worker.onmessage=({data})=>{
       if(data.error)return fail()
+      if(data.phase){s.progress=data;s.render();return}
       clearTimeout(s.timer)
       s.ready=true
       s.busy=false
@@ -63,7 +65,18 @@ function tracePanel(root,log,examples,claims){
       link.href='https://aletheia-qa.pages.dev/#ai'
       return
     }
-    if(s.busy)return element(result,'span',s.ready?t('Calculando similitudes…|Scoring similarities…'):t('Preparando el modelo y los ejemplos…|Preparing the model and examples…'))
+    if(s.busy){
+      const {phase,done,total}=s.progress
+      const message=phase==='download'?t('Cargando MiniLM y vocabulario…|Loading MiniLM and vocabulary…'):
+        phase==='init'?t('Iniciando el motor local…|Starting local runtime…'):
+        phase==='references'?t('Preparando referencias…|Preparing references…'):
+        t('Analizando registro |Analysing log ')+(done+1)+' / '+total
+      element(result,'span',message)
+      const bar=element(result,'progress')
+      bar.setAttribute('aria-label',message)
+      if(phase==='analyse'){bar.max=total;bar.value=done}
+      return
+    }
     if(!s.result)return
     if(s.result.text!==log.value)return element(result,'span',t('Registro modificado. Vuelve a analizarlo.|Log changed. Run again to update.'))
     const [current,...batch]=s.result.results

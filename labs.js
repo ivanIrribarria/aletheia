@@ -74,7 +74,7 @@ function showResult(){
 }
 
 function renderReport(){
-  const r=bookingReport
+  const r=typeof currentReport==="undefined"?bookingReport:currentReport
   const names={
     lastSeat:'Última plaza en paralelo|Last seat in parallel',
     simultaneousRetry:'Reintentos simultáneos|Concurrent retries',
@@ -94,11 +94,11 @@ function renderReport(){
   const [passed,failed,skipped]=totals
   const meta=add(panel,'div','')
   const date=new Date(r.date).toLocaleString(lang?'en-GB':'es-ES',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})
-  add(meta,'small',date+' UTC · '+r.sha.slice(0,7))
+  add(meta,'small',t('Informe guardado|Saved report')+' · #'+r.id+' · '+date+' UTC · '+r.sha.slice(0,7))
   add(meta,'h3',groups.length?passed+' / '+(passed+failed+skipped)+t(' superadas| passed'):t('Sin informe JUnit|No JUnit report'))
   add(meta,'p','CI · '+r.status+' · '+failed+t(' fallidas · | failed · ')+skipped+t(' omitidas| skipped'))
-  const link=add(meta,'a',t('Ver ejecución en GitHub ↗|View run on GitHub ↗'))
-  link.href='https://github.com/ivanIrribarria/aletheia/actions/runs/'+r.id+'/attempts/'+r.attempt
+  const link=add(meta,'a',t('Ver pasos y estado ↑|View steps and status ↑'))
+  link.href='#activity'
   const list=add(panel,'div','')
   for(const [key,[pass,fail,skip]] of groups){
     const line=add(list,'div',names[key]?t(names[key]):key)
