@@ -4,7 +4,13 @@ Bilingual Senior SDET portfolio and booking concurrency lab.
 
 ## Static portfolio
 
-Open `index.html` or run `node scripts/build.mjs` to prepare `dist/`. Eleven interactive examples run locally with synthetic inputs. They do not execute server tests, consume API tokens or dispatch CI jobs.
+Open `index.html` or run `npm ci` and `npm run build` to compile the OpenAPI response validators and prepare `dist/`. Eleven interactive examples run locally. They do not execute server tests, consume API tokens or dispatch CI jobs.
+
+[Portfolio](https://athene-ia.pages.dev/) · [Profile](https://athene-ia.pages.dev/cv?lang=en) · [English CV](https://athene-ia.pages.dev/cv-en.pdf) · [CV en español](https://athene-ia.pages.dev/cv-es.pdf)
+
+- [Contracts](https://athene-ia.pages.dev/#contracts) checks HTTP response bodies against the five OpenAPI schemas using standalone Ajv validators.
+- [Performance](https://athene-ia.pages.dev/#performance-lab) separates a deterministic queue model from a real k6 run on the runner's loopback interface. The script runs 4 virtual users, 25 iterations each, one booking and one retry per iteration.
+- [AI evaluation](https://athene-ia.pages.dev/#ai) compares candidate answers with labeled fixtures and explicit evidence rules. This is a local evaluator with no generative model.
 
 ## Test evidence
 

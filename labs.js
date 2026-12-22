@@ -11,20 +11,8 @@ const labs=[
     })
     return [true,steps.join(' · '),t('Reservas únicas: |Unique bookings: ')+saved.size+' / '+capacity]
   }],
-  ['Respuesta de la API|API response','Compatible','Sin bookingId|Missing bookingId','Tipo incorrecto|Wrong type',v=>{
-    const body={eventId:1,bookingId:'3a157241-7356-4f69-878a-55ed70e7c42b'}
-    if(v===1)delete body.bookingId
-    if(v===2)body.bookingId=42
-    return [typeof body.bookingId==='string',JSON.stringify(body),t('El cliente requiere bookingId de tipo texto.|The client requires a string bookingId.')]
-  }],
-  ['Carga sintética|Synthetic load','10 req/s','40 req/s','100 req/s',v=>{
-    const rate=[10,40,100][v]
-    // FIFO queue, one request every 25ms of service time.
-    const samples=Array.from({length:rate*5},(_,i)=>25+i*Math.max(0,25-1000/rate))
-    const p95=samples[Math.ceil(samples.length*.95)-1]
-    return [p95<=300,samples.length+t(' solicitudes · p95 | requests · p95 ')+p95+' ms',
-      t('Modelo de cola con 25 ms por petición. Objetivo p95 ≤ 300 ms. No mide la API.|Queue model with 25 ms per request. Goal p95 ≤ 300 ms. No API timings.')]
-  }],
+  null, // Contract editor
+  null, // Queue model
   ['Entrega duplicada|Duplicate delivery','Con deduplicación|Deduplicate','Sin deduplicación|No deduplication',v=>{
     const ids=['E01','E01'],sent=v?ids:[...new Set(ids)]
     return [sent.length===1,ids.join(' + ')+' → '+sent.length+t(' envío(s)| email(s)'),t('Una reserva debe generar un solo correo.|One booking should trigger one email.')]
@@ -39,9 +27,7 @@ const labs=[
     const order=['Date','Seat','Confirm'].filter(x=>!v||x!=='Confirm')
     return [order.includes('Confirm'),order.join(' → '),t('El botón de confirmación debe ser accesible con Tab.|Tab must reach the confirmation button.')]
   }],
-  ['Diagnóstico del asistente|Assistant diagnosis','Citar evidencia|Cite evidence','Inventar una causa|Invent a cause','Pedir revisión|Request review',v=>[
-    v!==1,['SQLSTATE 23505 → '+t('Clave duplicada|Duplicate key'),'HTTP 500 → '+t('Base de datos caída|Database offline'),'HTTP 500 → '+t('Revisión humana|Human review')][v],
-    t('Evaluación con ejemplos fijos. Un 500 por sí solo no identifica la causa.|Fixed evaluation examples. A 500 alone cannot establish cause.')]],
+  null, // Evidence review
   ['Riesgo en la entrega|Release risk','Sin bloqueos|No blockers','Sobreventa|Overselling','Contrato roto|Broken contract',v=>[
     !v,v?t('Bloquear entrega|Block release'):t('Solicitar aprobación|Request approval'),t('Verifica el resto de criterios en QA Lead.|Check remaining criteria under QA Lead.')]],
   ['Reintento de pago|Payment retry','Misma referencia|Same reference','Nueva referencia|New reference',v=>{
@@ -55,6 +41,11 @@ const labs=[
 ]
 const states=labs.map(()=>({variant:0,run:false}))
 function renderLab(){
+  q('#profile').href='cv.html'+(lang?'?lang=en':'')
+  const custom=[1,2,7].includes(index)
+  q('#advanced').hidden=!custom
+  q('#demo').hidden=custom
+  if(custom)return advanced(index)
   const [prompt,...options]=labs[index]
   q('#prompt').textContent=t(prompt)
   q('#variant').replaceChildren(...options.slice(0,-1).map((text,i)=>new Option(t(text),i)))
@@ -105,7 +96,7 @@ function renderReport(){
   const date=new Date(r.date).toLocaleString(lang?'en-GB':'es-ES',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})
   add(meta,'small',date+' UTC · '+r.sha.slice(0,7))
   add(meta,'h3',groups.length?passed+' / '+(passed+failed+skipped)+t(' superadas| passed'):t('Sin informe JUnit|No JUnit report'))
-  add(meta,'p','Maven verify · '+r.status+' · '+failed+t(' fallidas · | failed · ')+skipped+t(' omitidas| skipped'))
+  add(meta,'p','CI · '+r.status+' · '+failed+t(' fallidas · | failed · ')+skipped+t(' omitidas| skipped'))
   const link=add(meta,'a',t('Ver ejecución en GitHub ↗|View run on GitHub ↗'))
   link.href='https://github.com/ivanIrribarria/athene-ia/actions/runs/'+r.id+'/attempts/'+r.attempt
   const list=add(panel,'div','')
@@ -113,4 +104,5 @@ function renderReport(){
     const line=add(list,'div',names[key]?t(names[key]):key)
     add(line,'b',pass+' / '+(pass+fail+skip))
   }
+  measured(q('#performance'))
 }

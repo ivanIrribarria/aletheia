@@ -1,0 +1,53 @@
+const en=new URLSearchParams(location.search).get('lang')==='en'
+const text=(es,english)=>en?english:es
+const find=s=>document.querySelector(s)
+document.documentElement.lang=en?'en':'es'
+find('#pdf').href=en?'cv-en.pdf':'cv-es.pdf'
+find('#back').href=en?'./?lang=en':'./'
+find('#copy').textContent=text('Copiar enlace al CV','Copy CV link')
+find('#copy').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(location.href)
+    find('[role=status]').textContent=text('Enlace copiado','Link copied')
+  }catch{find('[role=status]').textContent=location.href}
+}
+function add(parent,tag,value){
+  const el=document.createElement(tag)
+  el.textContent=value
+  parent.append(el)
+  return el
+}
+find('#bio').textContent=text(
+  'Diseño frameworks de automatización para banca desde 2018. Trabajo con equipos de desarrollo y DevOps para probar aplicaciones móviles, web y API, investigar fallos intermitentes y decidir qué validar en cada entrega.',
+  'I have built automation frameworks for banking since 2018. I work with developers and DevOps teams to test mobile apps, web applications and APIs, investigate flaky tests and decide what to verify before each release.')
+const jobs=[
+  ['Indra','Senior SDET',text('Dic 2022 – Actualidad','Dec 2022 – Present'),
+    text('Desarrollo componentes reutilizables con Appium, WebdriverIO y Selenium. Integro pruebas paralelas en Sauce Labs y mantengo pipelines de CI/CD. Investigo fallos de entorno y realizo pruebas de carga, estrés y regresión. Uso agentes y subagentes con MCP para desarrollar herramientas de automatización.',
+    'I build reusable components with Appium, WebdriverIO and Selenium, integrate parallel tests in Sauce Labs and maintain CI/CD pipelines. I investigate environment failures and run load, stress and regression tests. I use agents and subagents with MCP to develop automation tools.')],
+  ['Axpe Consulting','QA Automation Engineer',text('Dic 2020 – Dic 2022','Dec 2020 – Dec 2022'),
+    text('Automaticé pruebas web y móviles con Selenium y Appium. Incorporé validaciones al pipeline y cubrí regresiones funcionales y de backend en aplicaciones bancarias.',
+    'Automated web and mobile tests with Selenium and Appium, integrated checks into CI/CD and covered functional and backend regressions for banking applications.')],
+  ['Sopra Steria','SDET · Mobile',text('Sep 2019 – Nov 2020','Sep 2019 – Nov 2020'),
+    text('Como responsable técnico de automatización móvil, amplié el framework de WebdriverIO y lideré la integración con Sauce Labs. Formé a equipos internacionales en el uso del framework.',
+    'Owned mobile automation, extended the WebdriverIO framework and led the Sauce Labs integration. Trained international QA teams to adopt the framework.')],
+  ['Indra','Junior QA Automation Engineer',text('Jun 2018 – Sep 2019','Jun 2018 – Sep 2019'),
+    text('Desarrollé suites con Selenium y Cilantum para banca web y móvil. Asumí tareas de coordinación del equipo y adapté el framework a distintos proyectos.',
+    'Built Selenium and Cilantum suites for web and mobile banking. Took on team coordination and adapted the framework to multiple projects.')],
+  ['Indra','Software Developer',text('Mar 2018 – May 2018','Mar 2018 – May 2018'),
+    text('Participé en migraciones de mainframe con COBOL y JCL y en la validación de datos migrados.',
+    'Supported mainframe migrations with COBOL and JCL and validated migrated data.')]
+]
+const experience=find('#experience')
+add(experience,'h2',text('Experiencia','Experience'))
+for(const [company,role,period,detail] of jobs){
+  const entry=add(experience,'div','')
+  const title=add(entry,'h3',company+' · '+role)
+  add(title,'time',period)
+  add(entry,'p',detail)
+}
+add(find('#skills'),'h2',text('Tecnologías','Technical skills'))
+add(find('#skills'),'p','Java · JavaScript · TypeScript · REST Assured · Postman · Cucumber · Appium · WebdriverIO · Selenium · Sauce Labs · Jenkins · GitLab CI · GitHub Actions')
+add(find('#education'),'h2',text('Formación','Education'))
+add(find('#education'),'p',text('Técnico Superior en Desarrollo de Aplicaciones Multiplataforma','Higher National Diploma in Cross-platform Application Development')+' · CEEP · 2016 – 2018')
+add(find('#work'),'p',text('Proyecto personal con pruebas de concurrencia en PostgreSQL, validación OpenAPI y métricas de k6 en GitHub Actions.',
+'Personal project covering PostgreSQL concurrency, OpenAPI validation and k6 metrics on GitHub Actions.'))

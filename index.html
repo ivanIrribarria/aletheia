@@ -7,14 +7,16 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="scenes.js"></script>
 <script defer src="booking-report.js"></script>
+<script defer src="validators.js"></script>
+<script defer src="advanced.js"></script>
 <script defer src="labs.js"></script>
 <script defer src="app.js"></script>
 <header><a class="brand" href="#home"><img src="athene-ia.svg" width="46" height="46" alt="">Athene<span>IA</span></a>
-<nav><a href="#lab" data-t="Laboratorio|Lab"></a><a href="#ci" data-t="Resultados|Results"></a><a href="#projects" data-t="Proyectos|Projects"></a><a href="#release">QA Lead</a></nav>
+<nav><a href="#lab" data-t="Laboratorio|Lab"></a><a href="#ci" data-t="Resultados|Results"></a><a href="#projects" data-t="Proyectos|Projects"></a><a href="#release">QA Lead</a><a id="profile" href="cv.html" data-t="Perfil y CV ↗|Profile & CV ↗"></a></nav>
 <div class="languages"><button lang="es">ES</button><button lang="en">EN</button></div></header>
 <main id="home">
 <section class="hero">
-<div><small>Senior SDET &nbsp; / &nbsp; Quality Engineering</small>
+<div><small>Iván Irribarría Sánchez &nbsp; / &nbsp; Senior SDET</small>
 <h1><span data-t="Una reserva.|One booking."></span><br><em data-t="Todo un sistema.|A whole system."></em></h1>
 <p data-t="¿Qué ocurre si dos personas reservan la última plaza a la vez? Explora cómo probaría cada capa y dónde usaría IA para investigar fallos.|What if two people book the last seat at once? Explore how I’d test each layer and where I’d use AI to investigate failures."></p>
 <a class="cta" href="#lab"><span data-t="Explorar Athene IA|Explore Athene IA"></span> ↓</a></div>
@@ -25,6 +27,7 @@
 <section id="lab">
 <div class="heading"><h2 data-t="Laboratorio Athene IA|Athene IA lab"></h2><small data-t="01 / Plan de pruebas|01 / Test plan"></small></div>
 <div id="tabs"></div>
+<div id="advanced" hidden></div>
 <div id="demo">
 <small data-t="Simulación en tu navegador · Datos de ejemplo|Browser simulation · Sample data"></small>
 <div class="inputs"><label><span id="prompt"></span><select id="variant"></select></label>
@@ -35,6 +38,7 @@
 </section>
 <section id="ci"><div class="heading"><h2 data-t="Resultados de pruebas|Test results"></h2><small>GitHub Actions · Booking API</small></div>
 <div id="evidence"></div>
+<div id="performance"></div>
 </section>
 <section id="projects"><div class="heading"><h2 data-t="Proyectos|Projects"></h2><small data-t="02 / Desarrollo|02 / Development"></small></div>
 <div class="cards">

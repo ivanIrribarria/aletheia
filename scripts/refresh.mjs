@@ -22,11 +22,14 @@ export async function refresh(file){
     if(current.status!=='completed')throw Error('Run still pending')
     const {jobs}=await get('runs/'+current.id+'/attempts/'+current.run_attempt+'/jobs')
     const job=jobs.find(j=>j.name.startsWith('JUnit · '))
-    const groups=job?JSON.parse(job.name.slice('JUnit · '.length)):{}
+    const [tests,metrics]=job?job.name.slice('JUnit · '.length).split(' · k6 · '):['{}']
+    const groups=JSON.parse(tests)
+    const k6=metrics?JSON.parse(metrics):null
+    if(k6 && (k6.times.length!==4 || ![...k6.times,k6.requests,k6.errors,k6.failed].every(Number.isFinite)))throw Error('Invalid k6 metrics')
     for(const counts of Object.values(groups)){
       if(!Array.isArray(counts)||counts.length!==3||!counts.every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Invalid counts')
     }
-    const data={id:current.id,attempt:current.run_attempt,sha:current.head_sha,date:current.updated_at,status:current.conclusion,groups}
+    const data={id:current.id,attempt:current.run_attempt,sha:current.head_sha,date:current.updated_at,status:current.conclusion,groups,k6}
     await writeFile(file,'const bookingReport = '+JSON.stringify(data,null,2)+'\n')
     console.log('Booking API',data.id,data.status)
   }catch(e){

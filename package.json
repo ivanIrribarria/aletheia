@@ -1,0 +1,6 @@
+{
+  "name": "athene-ia",
+  "private": true,
+  "scripts": {"build": "node scripts/build.mjs"},
+  "devDependencies": {"ajv": "8.20.0"}
+}

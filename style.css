@@ -134,5 +134,41 @@ button:not(.plate):hover,.cta:hover{box-shadow:0 6px 16px #007f9426}
 h1{font-size:clamp(39px,11vw,65px)}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*:after{transition:none!important;animation:none!important}}
-
-
+#advanced,#performance{background:#ffffffbe;border:1px solid white;padding:clamp(16px,3vw,34px);border-radius:22px;margin:20px 0}
+#advanced label{border:0;cursor:default;font-size:15px;min-width:0;padding:8px 0}
+#advanced .inputs label{padding:0}
+#advanced select,#advanced textarea{display:block;color:var(--ink);font:16px Roboto,Arial,sans-serif;background:#f8ffff;border:1px solid #5997a4;padding:12px;border-radius:12px;width:100%;margin-top:5px}
+#advanced textarea{resize:vertical;font:15px/1.5 Consolas,monospace}
+#advanced input{width:100%;margin:12px 0}
+#advanced p,#performance p{max-width:76ch;font-size:15px}
+#advanced a,.resume a:not(.cta){color:#006777;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.feedback,.real{margin:16px 0;padding:16px;border-radius:14px;background:#d7f6f6;overflow-wrap:anywhere}
+.feedback.bad{background:#ffebe5;color:#883329}
+.real{background:#eef6fa;margin-bottom:0}
+.bar{display:grid;grid-template-columns:34px 1fr 96px;align-items:center;gap:10px;font-size:14px;font-variant-numeric:tabular-nums;margin:12px 0}
+.bar b{text-align:right}
+.bar>div{background:#d2e7ec;border-radius:8px}
+.bar>div>div{height:12px;background:linear-gradient(100deg,#005d77,#05b7ca);border-radius:8px;transition:width .22s}
+.bar>div>.over{background:#c35530}
+.resume{max-width:1080px}
+.resume main{margin:36px 0}
+.resume h1{font-size:clamp(36px,6vw,65px)}
+.resume h2{font-size:32px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.resume h3,.links{display:flex;justify-content:space-between;align-items:baseline;gap:5px;flex-wrap:wrap}
+.resume h3{font-size:21px;letter-spacing:-.02em;line-height:1.35;margin-bottom:0}
+.resume time{font-size:15px;color:#006777;letter-spacing:0}
+.resume p{max-width:100%}
+.resume #work{border-top:1px solid var(--rule);padding-top:18px}
+.resume footer{display:flex;align-items:center;gap:16px}
+@page{size:A4;margin:14mm 16mm}
+@media print{
+ .resume{padding:0;background:white;font-size:10.5pt;line-height:1.42}
+ .resume header,.resume footer{display:none}
+ .resume main{margin:0}
+ .resume h1{font-size:27pt;margin:5pt 0 7pt}
+ .resume h2{font-size:15pt;padding:4pt 0;letter-spacing:-.025em}
+ .resume h3{font-size:11.5pt;margin:11pt 0 0}
+ .resume p{margin:5pt 0 9pt}
+ .resume time,.resume small,.resume a{font-size:9.5pt}
+ .resume #work{padding-top:8pt}
+}

@@ -1,7 +1,7 @@
 const rows=[
 ['Backend','Backend','¿Dos reservas para una sola plaza?','Two bookings for one seat?','Lanzar dos peticiones simultáneas y comprobar en la base de datos que solo se confirma una reserva. Repetir la petición ganadora con la misma clave y verificar que devuelve la misma reserva.','Send concurrent requests and check the database for a single confirmed booking. Replay the winning request with the same key and verify the booking ID stays the same.','REST Assured · JUnit · PostgreSQL'],
-['Contratos','Contracts','¿Seguirá funcionando la app anterior?','Will the previous app still work?','Verificar el proveedor contra el contrato de la versión móvil publicada. Probar un cambio incompatible en el campo bookingId y mostrar cómo lo detecta CI.','Verify the provider against the released mobile contract. Introduce a breaking change to bookingId and show how CI catches it.','Pact · OpenAPI · CI'],
-['Rendimiento','Performance','¿Cuándo se satura el servicio?','When does the service saturate?','Simular la apertura de ventas. Comparar latencia p95, errores y reservas por segundo con la línea base y observar si el servicio se recupera tras el pico.','Simulate a ticket sale. Compare p95 latency, errors and bookings per second with the baseline, then check recovery after peak load.','k6 · Grafana · OpenTelemetry'],
+['Contratos','Contracts','¿Qué ocurre si falta bookingId?','What happens when bookingId is missing?','Edita la respuesta de una reserva y contrástala con el esquema OpenAPI del backend. Cambia el tipo de eventId o prueba un UUID incorrecto.','Edit the booking response and check it against the backend OpenAPI schema. Change the eventId type or try an invalid UUID.','Ajv · OpenAPI 3.1 · JUnit'],
+['Rendimiento','Performance','¿Cuándo crece la cola?','When does the queue grow?','Ajusta la carga en el modelo y compara los percentiles. La medición de k6 corresponde a una prueba separada con cuatro usuarios virtuales.','Adjust the model load and compare percentiles. The k6 measurement comes from a separate test with four virtual users.','k6 · PostgreSQL · GitHub Actions'],
 ['Eventos','Events','¿Se envía dos veces la confirmación?','Two confirmation emails?','Entregar dos veces el mismo evento y reiniciar el consumidor antes del acuse de recibo. Verificar una sola notificación en el buzón de pruebas.','Deliver the same event twice and restart the consumer before acknowledgement. Check the test inbox for exactly one notification.','RabbitMQ · Testcontainers · Mailpit'],
 ['Nativo','Native','¿Qué pasa al volver a la app?','What happens on resume?','Enviar la app a segundo plano durante la confirmación. Al volver, verificar que recupera el estado del servidor en Android y en iOS.','Background the app during confirmation. On resume, verify that Android and iOS restore the booking state from the server.','Kotlin · Espresso / Swift · XCUITest'],
 ['Híbrido','Hybrid','¿Se pierde la reserva al abrir la cámara?','Does opening the camera lose the booking?','En una app con WebView, denegar el permiso de cámara al escanear el QR. Volver a la vista web y validar que se conserva la sesión y hay una alternativa manual.','Deny camera access during QR scanning. Return to the WebView and verify session persistence and a manual fallback.','Capacitor · Appium · WebView'],
@@ -14,8 +14,8 @@ const rows=[
 ]
 const criteria=[
 'Una plaza, una reserva confirmada y un único identificador tras el reintento.|One seat, one confirmed booking and one ID after retry.',
-'La versión compatible pasa y CI bloquea la que elimina el campo obligatorio.|The compatible build passes and CI blocks removal of the required field.',
-'Definir carga y límites de p95 y errores antes de ejecutar. Sin esos límites, el resultado queda pendiente.|Define load, p95 and error budgets before the run. Without them the result remains pending.',
+'El esquema debe rechazar una reserva sin bookingId. La prueba negativa de JUnit comprueba ese caso.|The schema must reject a booking without bookingId. The negative JUnit test checks this case.',
+'En k6, p95 por debajo de 300 ms, cero errores HTTP y todos los reintentos con el identificador original.|In k6, p95 below 300 ms, zero HTTP errors and all retries returning the original ID.',
 'Un solo correo por reserva, incluso tras el reinicio.|One email per booking even after restart.',
 'Ambos clientes muestran el mismo identificador que la API sin repetir la compra.|Both clients display the API booking ID without repeating the purchase.',
 'El código manual permite continuar sin volver a iniciar sesión.|Manual entry works without signing in again.',
@@ -90,7 +90,19 @@ plates.forEach((b,i)=>{
   b.className='plate'
   b.innerHTML=scene(i)
 })
-const tabs=buttons('#tabs',rows,select)
+const anchors=['backend','contracts','performance-lab','events','native','hybrid','web','ai','lead','resilience','access']
+const tabs=buttons('#tabs',rows,i=>{
+  select(i)
+  history.replaceState(null,'','#'+anchors[i])
+})
+function openSection(){
+  const i=anchors.indexOf(location.hash.slice(1))
+  if(i>=0){
+    select(i)
+    q('#lab').scrollIntoView({behavior:'instant'})
+  }
+}
+window.addEventListener('hashchange',openSection)
 tabs.forEach((b,i)=>{
   b.onpointerenter=e=>{if(e.pointerType==='mouse')preview(i)}
   b.onpointerleave=()=>{if(stack.dataset.case!==String(index))preview(index)}
@@ -218,4 +230,5 @@ function translate(i){
   verdict()
   renderReport()
 }
-translate(0)
+translate(new URLSearchParams(location.search).get('lang')==='en'?1:0)
+openSection()

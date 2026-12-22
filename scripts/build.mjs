@@ -1,10 +1,12 @@
 import {copyFileSync, mkdirSync, readdirSync, lstatSync} from 'node:fs'
 import {dirname, join} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import './contracts.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const out = join(root, 'dist')
 const files = [
+  'advanced.js','validators.js','cv.html','cv.js','cv-es.pdf','cv-en.pdf',
   'index.html', 'style.css', 'app.js', 'scenes.js', 'athene-ia.svg', 'labs.js', 'booking-report.js',
   'fonts/LICENSE', 'fonts/files/roboto-latin-wght-normal.woff2', '_headers'
 ]
