@@ -22,11 +22,20 @@ class BookingTest {
     @Autowired JdbcTemplate db;
     @Autowired ObjectMapper mapper;
     JsonNode contract;
+    Response spec;
+
+    // One verified exchange per scenario. Only synthetic identifiers and numbers leave CI.
+    void record(String name, String a, String b, String id, Response... responses) throws Exception {
+        var trace = mapper.createArrayNode().add(a).add(b).add(id);
+        for (Response response : responses) trace.add(response.statusCode()).add(response.time());
+        java.nio.file.Files.writeString(java.nio.file.Path.of("target", name + ".json"), trace.toString());
+    }
 
     @BeforeEach void reset() throws Exception {
         db.update("DELETE FROM bookings");
         db.update("UPDATE events SET remaining=1 WHERE id=1");
-        contract = mapper.readTree(given().port(port).get("/openapi.json").then().statusCode(200).extract().asString());
+        spec = given().port(port).get("/openapi.json");
+        contract = mapper.readTree(spec.then().statusCode(200).extract().asString());
     }
 
     Response post(int event, String key) {
@@ -47,7 +56,7 @@ class BookingTest {
         assertThat(schema(status).validate(mapper.readTree(r.asString()))).isEmpty();
     }
 
-    void race(boolean retry) throws Exception {
+    void race(boolean retry, RepetitionInfo repetition) throws Exception {
         String a = UUID.randomUUID().toString();
         String b = retry ? a : UUID.randomUUID().toString();
         var gate = new CyclicBarrier(2);
@@ -68,17 +77,24 @@ class BookingTest {
             assertThat(db.queryForObject("SELECT remaining FROM events WHERE id=1", Integer.class)).isZero();
             assertThat(db.queryForObject("SELECT id FROM bookings WHERE event_id=1", UUID.class))
                 .isEqualTo(UUID.fromString(created.jsonPath().getString("bookingId")));
+            assertThat(created.jsonPath().getInt("eventId")).isEqualTo(1);
+            if (repetition.getCurrentRepetition() == 1)
+                record(retry ? "simultaneousRetry" : "lastSeat", a, b,
+                    created.jsonPath().getString("bookingId"), spec, x, y, replay);
         }
     }
 
-    @RepeatedTest(5) void lastSeat() throws Exception {race(false);}
-    @RepeatedTest(5) void simultaneousRetry() throws Exception {race(true);}
+    @RepeatedTest(5) void lastSeat(RepetitionInfo repetition) throws Exception {race(false, repetition);}
+    @RepeatedTest(5) void simultaneousRetry(RepetitionInfo repetition) throws Exception {race(true, repetition);}
 
     @Test void rejectsBadRequests() throws Exception {
-        check(post(1,null),400);
-        check(post(1,"invalid"),400);
-        check(post(99,UUID.randomUUID().toString()),404);
+        String key = UUID.randomUUID().toString();
+        Response missing = post(1,null), invalid = post(1,"invalid"), unknown = post(99,key);
+        check(missing,400);
+        check(invalid,400);
+        check(unknown,404);
         assertThat(db.queryForObject("SELECT count(*) FROM bookings", Integer.class)).isZero();
+        record("rejectsBadRequests", key, "", "", spec, missing, invalid, unknown);
     }
 
     @Test void missingBookingIdBreaksContract() {

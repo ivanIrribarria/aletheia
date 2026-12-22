@@ -13,6 +13,9 @@ jobs:
     outputs:
       report: ${{ steps.summary.outputs.report }}
       perf: ${{ steps.load.outputs.k6 }}
+      lastSeat: ${{ steps.summary.outputs.lastSeat }}
+      simultaneousRetry: ${{ steps.summary.outputs.simultaneousRetry }}
+      rejectsBadRequests: ${{ steps.summary.outputs.rejectsBadRequests }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -47,4 +50,9 @@ jobs:
     name: 'JUnit · ${{ needs.booking.outputs.report }} · k6 · ${{ needs.booking.outputs.perf }}'
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Counts per case are passed, failed, skipped."
+      - name: 'HTTP lastSeat · ${{ needs.booking.outputs.lastSeat }}'
+        run: echo 'Verified synthetic HTTP sample'
+      - name: 'HTTP simultaneousRetry · ${{ needs.booking.outputs.simultaneousRetry }}'
+        run: echo 'Verified synthetic HTTP sample'
+      - name: 'HTTP rejectsBadRequests · ${{ needs.booking.outputs.rejectsBadRequests }}'
+        run: echo 'Verified synthetic HTTP sample'
