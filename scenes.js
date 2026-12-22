@@ -1,5 +1,5 @@
 // Illustrated scenes share an isometric base, ink and glass finishes.
-function scene(i){
+export function scene(i){
   const repeat=(n,draw)=>Array.from({length:n},(_,k)=>draw(k)).join('')
   const at=(x,y,s,art)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+art+'</g>'
   const path=(d,fill='none',extra='')=>'<path d="'+d+'" fill="'+fill+'" '+extra+'/>'

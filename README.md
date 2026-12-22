@@ -4,14 +4,18 @@ Aletheia (ἀλήθεια) means truth. This bilingual Senior SDET portfolio exp
 
 ## Static portfolio
 
-Open `index.html` or run `npm ci` and `npm run build` to compile the OpenAPI response validators and prepare `dist/`. Eleven interactive examples run locally. They do not execute server tests, consume API tokens or dispatch CI jobs.
+Use Node 22.20 and `npm ci`, then `npm run dev`. Run `npm run check` for TypeScript, `npm run build` for OpenAPI validation code and the static Vite bundle, and `npm run preview` to serve `dist/`. After building, `npm run test:ui` exercises the bilingual navigation and labs in installed Chrome with external requests blocked.
+
+React mounts one view per link. Start at [Labs](https://aletheia-qa.pages.dev/#lab), [Reports](https://aletheia-qa.pages.dev/#ci), [Projects](https://aletheia-qa.pages.dev/#projects) or [QA Lead](https://aletheia-qa.pages.dev/#release). Add `?lang=en` before the hash for English. The TypeScript views in `src/` reuse JavaScript lab and reporting engines. The CV remains a standalone entry point.
+
+Eleven interactive examples run locally. They do not execute server tests, consume API tokens or dispatch CI jobs.
 
 [Portfolio](https://aletheia-qa.pages.dev/) · [Profile](https://aletheia-qa.pages.dev/cv?lang=en) · [English CV](https://aletheia-qa.pages.dev/cv-en.pdf) · [CV en español](https://aletheia-qa.pages.dev/cv-es.pdf)
 
 - [Backend](https://aletheia-qa.pages.dev/#backend) lets visitors inspect eight examples, change the event ID, key and expected HTTP status, and send repeat requests against in-memory state. Switching cases resets this state. No visitor request is sent to the booking service.
 - [Contracts](https://aletheia-qa.pages.dev/#contracts) checks HTTP response bodies against the five OpenAPI schemas using standalone Ajv validators.
 - [Performance](https://aletheia-qa.pages.dev/#performance-lab) separates a deterministic queue model from a real k6 run on the runner's loopback interface. The script runs 4 virtual users, 25 iterations each, one booking and one retry per iteration.
-- [Trace AI](https://aletheia-qa.pages.dev/#ai) runs a quantized all-MiniLM-L6-v2 encoder in an opt-in Web Worker via ONNX Runtime Web. Serve the built directory over localhost or HTTPS for the model. The manual review also works from a local file.
+- [Trace AI](https://aletheia-qa.pages.dev/#ai) runs a quantized all-MiniLM-L6-v2 encoder in an opt-in Web Worker via ONNX Runtime Web. Serve the built directory over localhost or HTTPS for the model.
 
 ## Trace AI
 

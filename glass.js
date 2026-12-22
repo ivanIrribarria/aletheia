@@ -87,8 +87,7 @@
     frame=requestAnimationFrame(mount)
   }
   const changes=new MutationObserver(schedule)
-  for(const el of document.querySelectorAll('#booking,#suites,.languages'))
-    changes.observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']})
+  changes.observe(document.getElementById('root'),{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']})
   solid.addEventListener('change',schedule)
   document.fonts.ready.then(schedule)
   mount()

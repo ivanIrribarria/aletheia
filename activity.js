@@ -1,44 +1,7 @@
-let currentReport=bookingReport
-const coverageRows=[
-  ['Reservas y reintentos con PostgreSQL|Bookings and retries with PostgreSQL','Pruebas de pagos|Payment tests'],
-  ['Editor OpenAPI y prueba de bookingId|OpenAPI editor and bookingId test','Compatibilidad entre versiones|Cross-version compatibility'],
-  ['Simulador y mediciones de k6|Simulator and k6 measurements','Carga sostenida|Soak tests'],
-  ['Entrega duplicada|Duplicate delivery','RabbitMQ y buzón de pruebas|RabbitMQ and test inbox'],
-  ['Vuelta al primer plano|App resume','Android e iOS en dispositivo|Android and iOS on device'],
-  ['Permiso de cámara|Camera permission','WebView con Appium|WebView with Appium'],
-  ['Orden de tabulación|Tab order','Calendario con Playwright y axe|Calendar with Playwright and axe'],
-  ['MiniLM y cuatro ejemplos locales|MiniLM and four local examples','Evaluación automática en CI|Automated CI evaluation'],
-  ['Lista de comprobaciones manual|Manual checklist','Bloqueo automático de entregas|Automated release gates'],
-  ['Reintento de cobro|Payment retry','Proveedor simulado con WireMock|Mock provider with WireMock'],
-  ['Titular y otra cuenta|Owner and second account','Autorización en la API|API authorization']
-]
-function showScope(){
-  if(!q('#scope'))return
-  const body=q('#coverage div')
-  body.replaceChildren()
-  q('#coverage summary').textContent=t('Ver los 11 casos · 3 con pruebas en CI · 1 con IA local · 7 simulaciones|View all 11 cases · 3 with CI tests · 1 with local AI · 7 simulations')
-  coverageRows.forEach(([done,next],i)=>{
-    const type=i<3?t('Pruebas en CI|CI tests'):i===7?t('IA local|Local AI'):t('Simulación|Simulation')
-    const row=element(body,'a','','caseRow')
-    row.href='#'+anchors[i]
-    row.onclick=()=>{q('#coverage').open=false;select(i);q('#lab').scrollIntoView()}
-    element(row,'b',rows[i][lang]+' ↗')
-    element(row,'span',type+' · '+t(done))
-    element(row,'span',t('Pendiente · |Pending · ')+t(next))
-    if(i!==index)return
-    const box=q('#scope')
-    box.replaceChildren()
-    element(box,'strong',type)
-    element(box,'span',t(done))
-    element(box,'span',t('Pendiente · |Pending · ')+t(next))
-    if(i<3||i===7){
-      const link=element(box,'a',t('Ver informe ↓|View report ↓'))
-      link.href='#ci'
-      link.onclick=()=>chooseSuite(i===7?4:i+1)
-    }
-  })
-}
-
+import {q,t,lang,element,picker,currentReport,updateReport,modelHistory} from './src/runtime.js'
+import {suiteIds} from './src/catalog'
+import {bookingCases,bookingExchanges,readBooking} from './booking-guide.js'
+import {measured} from './advanced.js'
 const stateNames={
   unknown:'Sin datos|No data',queued:'En cola|Queued',pending:'Pendiente|Pending',waiting:'En espera|Waiting',
   in_progress:'En curso|Running',success:'Correcto|Passed',failure:'Fallo|Failed',
@@ -118,18 +81,11 @@ function drawSteps(run,jobs){
 }
 const suiteLabels=['Todas|All','Backend','Contratos|Contracts','Rendimiento|Performance','IA local|Local AI']
 let suite=0
-const modelHistory=[]
-function saveModelCheck(data){
-  const guesses=data.results.slice(1).map(r=>r.prediction)
-  const expected=[0,3,2,1]
-  const passed=guesses.filter((v,i)=>v===expected[i]).length
-  const now=new Date().toISOString(),id=(modelHistory[0]?.id||0)+1
-  modelHistory.unshift({id,run_attempt:1,run_number:id,status:'completed',conclusion:passed===4?'success':'failure',
-    updated_at:now,guesses,expected,passed,ms:data.ms})
-  modelHistory.length=Math.min(10,modelHistory.length)
-  if(suite===4)showActivity()
-}
 function chooseSuite(i,retain=false){
+  if(i!==suite){
+    location.hash='ci/'+suiteIds[i]+(retain&&monitor.selected?'/'+monitor.selected:'')
+    return
+  }
   if(!retain||suite===4||i===4)monitor.selected=null
   suite=i
   q('#pipeline').open=false
@@ -176,10 +132,9 @@ function renderSuites(){
     b.onclick=()=>chooseSuite(i)
     if(active&&suite===i)b.focus({preventScroll:true})
   })
-  q('#ci .heading small').textContent=suite===4?t('MiniLM · En tu navegador|MiniLM · In your browser'):'GitHub Actions · Booking API'
+  q('#ci-page .heading small').textContent=suite===4?t('MiniLM · En tu navegador|MiniLM · In your browser'):'GitHub Actions · Booking API'
   q('#chartLabel').textContent=t(['Duración total por ejecución · Más reciente a la derecha|Total run time · Newest on the right','Pruebas funcionales superadas · REST Assured|Functional tests passed · REST Assured','Pruebas de contrato superadas · OpenAPI|Contract tests passed · OpenAPI','Latencia p95 en ms · Objetivo inferior a 300 ms|p95 latency in ms · Target below 300 ms','Aciertos de MiniLM · Sesión actual|MiniLM correct answers · This session'][suite])
 }
-document.querySelectorAll('[data-suite]').forEach(a=>a.onclick=()=>chooseSuite(Number(a.dataset.suite)))
 function showActivity(){
   if(!q('#runChart'))return
   renderSuites()
@@ -215,6 +170,7 @@ function showActivity(){
     element(bar,'span','#'+run.run_number)
     bar.onclick=()=>{
       s.selected=s.selected===key?null:key
+      if(suite!==4)history.replaceState(null,'','#ci/'+suiteIds[suite]+(s.selected?'/'+s.selected:''))
       q('#pipeline').open=false
       showActivity()
       if(s.selected){
@@ -256,7 +212,7 @@ async function loadDetail(run){
 }
 async function syncActivity(force=false){
   const s=monitor
-  if(suite===4||s.busy||document.hidden||Date.now()<s.retry||(!force&&(!s.visible||Date.now()<s.next)))return
+  if(!q('#activity')||suite===4||s.busy||document.hidden||Date.now()<s.retry||(!force&&(!s.visible||Date.now()<s.next)))return
   s.busy=true
   q('.activityHead button').disabled=true
   try{
@@ -276,16 +232,15 @@ async function syncActivity(force=false){
       const report=liveReport(latest,latest.jobs)
       if(report){
         if(currentReport.id===report.id&&currentReport.attempt===report.attempt)report.exchanges=currentReport.exchanges
-        currentReport=report
-        if(index===0&&typeof updateBookingSample==='function')updateBookingSample()
-        if(index===2&&q('#advanced .real'))measured(q('#advanced .real'))
+        updateReport(report)
+
       }
     }
     s.runs=runs
     s.last=Date.now()
     s.error=false
     const chosen=runs.find(r=>runKey(r)===s.selected)
-    if(suite===4)return
+    if(suite===4||!q('#activity'))return
     if(!chosen)s.selected=null
     else if(suite!==0&&!s.archives.has(s.selected)&&chosen.jobs?.some(j=>j.name==='publish'&&j.conclusion==='success'))loadDetail(chosen)
   }catch{s.error=true}
@@ -295,16 +250,31 @@ async function syncActivity(force=false){
     showActivity()
   }
 }
-if(document.querySelector('#activity')){
-  new IntersectionObserver(([entry])=>{
+export function mountReports(selectedSuite,key){
+  suite=selectedSuite
+  monitor.selected=key||null
+  showActivity()
+  const run=monitor.runs.find(r=>runKey(r)===key)
+  if(run&&suite!==4)loadDetail(run)
+  const observer=new IntersectionObserver(([entry])=>{
     monitor.visible=entry.isIntersecting
     syncActivity()
-  }).observe(document.querySelector('#ci'))
-  document.addEventListener('visibilitychange',()=>syncActivity())
-  setInterval(()=>{
+  })
+  observer.observe(q('#ci-page'))
+  const check=()=>syncActivity()
+  document.addEventListener('visibilitychange',check)
+  window.addEventListener('aletheia:model',showActivity)
+  const timer=setInterval(()=>{
     if(monitor.retry&&Date.now()>=monitor.retry){monitor.retry=0;showActivity()}
     syncActivity()
   },1000)
+  return ()=>{
+    monitor.visible=false
+    observer.disconnect()
+    clearInterval(timer)
+    document.removeEventListener('visibilitychange',check)
+    window.removeEventListener('aletheia:model',showActivity)
+  }
 }
 const caseInfo={
   lastSeat:['Última plaza|Last seat','Dos solicitudes simultáneas con claves distintas compiten por una plaza. Esperamos un 201 y un 409. Repetimos la ganadora y comprobamos en PostgreSQL que solo hay una reserva y quedan cero plazas.|Two concurrent requests with different keys compete for one seat. We expect 201 and 409. We retry the winner and check PostgreSQL for one booking and zero seats left.'],
@@ -373,6 +343,7 @@ function pageRequests(root,archive,name){
   move(0)
 }
 function drawDetail(){
+  if(!q('#runDetail'))return
   const s=monitor,key=s.selected,run=(suite===4?modelHistory:s.runs).find(r=>runKey(r)===key)
   const box=q('#runDetail')
   box.hidden=!run

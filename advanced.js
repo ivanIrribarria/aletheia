@@ -1,19 +1,7 @@
+import {q,t,lang,element,picker,currentReport} from './src/runtime.js'
+import {validators,bookingSpec} from './validators.js'
+import {tracePanel} from './trace-ui.js'
 const draft={status:201,rate:35,goal:300,example:0,claim:0,answers:[0,1,2,3]}
-function element(parent,tag,text='',cls=''){
-  const el=document.createElement(tag)
-  el.className=cls
-  el.textContent=text
-  parent.append(el)
-  return el
-}
-function picker(parent,title,choices,value,change){
-  const label=element(parent,'label',t(title))
-  const input=element(label,'select')
-  choices.forEach((s,i)=>input.add(new Option(t(String(s)),i)))
-  input.selectedIndex=value
-  input.onchange=()=>change(input.selectedIndex)
-  return input
-}
 function action(parent,label,run){
   const button=element(parent,'button',t(label),'cta')
   button.onclick=run
@@ -28,7 +16,7 @@ function status(parent){
     element(out,'div',detail)
   }
 }
-function advanced(index){
+export function advanced(index){
   const root=q('#advanced')
   root.replaceChildren()
   if(index===1)contractEditor(root)
@@ -98,7 +86,7 @@ function bars(parent,times,goal){
     element(line,'b',ms.toLocaleString(lang?'en':'es',{maximumFractionDigits:2})+' ms')
   })
 }
-function measured(root,report=typeof currentReport==='undefined'?bookingReport:currentReport){
+export function measured(root,report=currentReport){
   root.replaceChildren()
   const data=report.k6
   element(root,'small',t('Medición real · k6|Measured · k6')+' · #'+report.id+' · '+report.date.slice(0,10))

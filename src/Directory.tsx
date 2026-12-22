@@ -1,0 +1,16 @@
+import {anchors,rows,coverageRows,kind} from './catalog'
+import {useLocale} from './locale'
+import {Illustration} from './Home'
+export default function Directory(){
+  const {t,lang}=useLocale()
+  return <section id="lab-page">
+    <div className="heading"><h1>{t('Laboratorio Aletheia|Aletheia lab')}</h1><small>01 / {t('Plan de pruebas|Test plan')}</small></div>
+    <p>{t('11 casos · 3 con pruebas en CI · 1 con IA local · 7 simulaciones|11 cases · 3 with CI tests · 1 with local AI · 7 simulations')}</p>
+    <div className="directory">{rows.map((row,i)=><a key={i} href={'#'+anchors[i]}>
+      <small>{String(i+1).padStart(2,'0')} / {t(kind(i))}</small>
+      <Illustration i={i}/><h2>{row[lang]} →</h2>
+      <p>{row[2+lang]}</p><b>{t(coverageRows[i][0])}</b>
+      <span>{t('Pendiente · |Pending · ')}{t(coverageRows[i][1])}</span>
+    </a>)}</div>
+  </section>
+}

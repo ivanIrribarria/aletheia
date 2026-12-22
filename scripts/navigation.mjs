@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright-core'
+import {preview} from 'vite'
+
+const server=await preview({preview:{host:'127.0.0.1',port:0,open:false}})
+const base=server.resolvedUrls.local[0]
+let browser
+try{
+  browser=await chromium.launch({channel:'chrome',headless:true})
+  const p=await browser.newPage({viewport:{width:1360,height:890}})
+  const errors=[]
+  p.setDefaultTimeout(5000)
+  p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)})
+  await p.route('https://**/*',route=>route.abort())
+  let modelLoads=0
+  p.on('request',r=>{if(r.url().endsWith('.onnx'))modelLoads++})
+
+  const check=async selector=>{
+   await p.waitForSelector(selector)
+   assert.equal(await p.locator('main>section').count(),1)
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),p.viewportSize().width)
+  }
+  await p.goto(base)
+  await check('.stage')
+  await p.click('#next')
+  await p.click('.controls a')
+  await check('#advanced textarea')
+  await p.click('nav a[href="#lab"]')
+  await check('.directory')
+  assert.equal(await p.locator('.directory a').count(),11)
+  await p.click('.directory a[href="#backend"]')
+  await check('.apiMenu')
+  await p.locator('.apiHead button').last().click()
+  await p.click('.apiPath button')
+  assert.match(await p.locator('.apiInfo').innerText(),/201/)
+  for(let i=1;i<11;i++){
+   await p.locator('#tabs button').nth(i).click()
+   await p.waitForSelector('#tabs button:nth-of-type('+(i+1)+')[aria-pressed=true]')
+   if(i===1){
+    await p.fill('#advanced textarea','{}')
+    await p.waitForSelector('.feedback.bad')
+   }else if(i===2)await check('#advanced .bar')
+   else if(i===7){
+    assert.equal(modelLoads,0)
+    await p.click('.trace button.cta')
+    await p.waitForSelector('.trace h3',{timeout:20000})
+   }else{
+    await p.click('#play')
+    await check('#result code')
+   }
+   console.log(i,await p.locator('h1').innerText())
+  }
+  assert.equal(modelLoads,1)
+  await p.click('#tabs button:text-is("IA")')
+  await p.click('#scope a')
+  await check('#runChart .runBar')
+  await p.click('.runBar')
+  console.log('model',await p.locator('#runHeader h3').innerText())
+  await p.locator('#suites button').nth(1).click()
+  await p.waitForSelector('.runBar[data-run]')
+  await p.locator('.runBar.ok').last().click()
+  await check('#cases .case')
+  assert(!/k6/i.test(await p.locator('#runDetail').textContent()))
+  const selected=p.url()
+  await p.reload()
+  await check('#cases .case')
+  assert.equal(p.url(),selected)
+  for(const n of [2,3]){
+    await p.locator('#suites button').nth(n).click()
+    await p.waitForURL(/#ci\/(contracts|performance)$/)
+    await p.waitForSelector('#suites button:nth-of-type('+(n+1)+')[aria-pressed=true]')
+    await p.locator('.runBar.ok').last().click()
+    await check(n===2?'[data-test=missingBookingIdBreaksContract]':'#performance .bar')
+  }
+  await p.click('nav a[href="#release"]')
+  await check('#checks')
+  for(const b of await p.locator('#checks input').all())await b.check()
+  await p.click('nav a[href="#projects"]')
+  await check('#projects-page')
+  await p.goBack()
+  await check('#release-page')
+  assert.equal(await p.locator('#checks input:checked').count(),5)
+  await p.click('.languages [lang=en]')
+  await p.click('#profile')
+  await checkCV()
+  async function checkCV(){
+   await p.waitForSelector('#experience h3')
+   assert.match(await p.locator('#pdf').getAttribute('href'),/en.pdf/)
+  }
+  for(const width of [320,390,1040]){
+   await p.setViewportSize({width,height:810})
+   for(const [hash,sel] of [['ai','.trace'],['ci/performance','#suites'],['backend','.apiHead'],['lab','.directory'],['projects','#projects-page'],['home','.hero']]){
+    await p.goto(base+'?lang=en#'+hash)
+    console.log(width,hash)
+    await check(sel)
+    assert.equal(await p.locator("html").getAttribute("lang"),"en")
+   }
+  }
+  assert.deepEqual(errors,[])
+  console.log('Navigation checks passed')
+}finally{
+  await browser?.close()
+  await server.close()
+}

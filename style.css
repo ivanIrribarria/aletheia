@@ -112,7 +112,7 @@ output{text-align:center;min-width:145px}
 .requestPages:not([hidden]){gap:5px}
 .case>summary{font-size:14px}
 }
-#ci{margin-top:46px}
+#ci-page{margin-top:46px}
 #coverage,#activity{background:#ffffffab;border:1px solid white;box-shadow:0 10px 28px #1458770b;border-radius:18px;margin:18px 0;padding:16px clamp(14px,2.4vw,30px);font-size:15px}
 #coverage summary{cursor:pointer;color:#006471;font-weight:600}
 .caseRow{display:grid;grid-template-columns:1fr 2fr 2fr;gap:14px;border-top:1px solid var(--rule);padding:12px 0}
@@ -143,7 +143,7 @@ article strong,article small{color:#6defef}
 .cards{grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;margin-top:24px}
 .cards>div{background:#d4f7f7}
 .cards>div+div{background:#dcedfc}
-#projects,#release{margin:60px 0}
+#projects-page,#release-page{margin:60px 0}
 label{display:block;padding:12px 0;border-bottom:1px solid var(--rule);cursor:pointer}
 input{accent-color:var(--accent);margin-right:12px}
 #verdict{font:bold 23px Roboto,Arial,sans-serif;color:var(--accent)}
@@ -419,7 +419,7 @@ h1{font-size:clamp(39px,11vw,65px)}
 .prism .apiMenu button[aria-pressed=true]{background-color:#86f4ff85}
 .prism #activity,.prism #runDetail,.prism #advanced,.prism #demo{background-color:#ffffff69}
 .prism .cards>div,.prism #coverage{background-color:#ffffff5c}
-.prism #release{background:#ffffffa8;padding:clamp(16px,3vw,34px);border:1px solid white;border-radius:24px;backdrop-filter:blur(16px)}
+.prism #release-page{background:#ffffffa8;padding:clamp(16px,3vw,34px);border:1px solid white;border-radius:24px;backdrop-filter:blur(16px)}
 .prism :focus-visible{outline:3px solid #004967;outline-offset:3px}
 @media(min-width:1040px){
   .prism header{position:sticky;top:0;z-index:5;pointer-events:none}
@@ -458,3 +458,39 @@ h1{font-size:clamp(39px,11vw,65px)}
   .prism .sliding button[aria-pressed=true]{background:#005e6a}
   .prism header:before{backdrop-filter:none;background:#effbff}
 }
+/* Page layouts */
+.prism #root{min-height:100svh;display:flex;flex-direction:column}
+.prism main{flex:1;min-width:0;outline:none}
+.prism main:focus-visible{outline:none}
+.prism main>.hero{min-height:calc(100svh - 190px)}
+.prism .controls output{display:block}
+.prism nav [aria-current=page]{background:#ffffffa8;color:#004e61;box-shadow:0 2px 6px #0147521c,inset 0 1px 2px white}
+.prism .heading h1{font-size:clamp(34px,4vw,60px);margin:0}
+.prism .heading a,.prism #release-page a{font-size:15px;font-weight:600;color:#06455c}
+.prism main :is(#ci-page,#projects-page,#release-page){margin:12px 0 40px}
+.prism .cards a{display:inline-block;margin:4px 20px 4px 0}
+.prism #lab-page>p{max-width:none}
+.directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px;margin:26px 0}
+.directory a{display:flex;flex-direction:column;padding:22px;border-radius:22px;background:linear-gradient(148deg,#ffffffbd,#f0fdff80);backdrop-filter:blur(16px);border:1px solid #fff;box-shadow:inset 1px 1px 2px #fff,0 8px 20px #00567012;transition:background .22s,box-shadow .22s}
+.directory a:hover{color:#00334a;background:#ffffffba;box-shadow:0 10px 24px #00567021}
+.directory .art{align-self:center;width:min(78%,215px);transition:transform .28s}
+.directory a:hover .art{transform:translateY(-3px) scale(1.05)}
+.directory h2{font-size:28px}
+.directory p{flex:1}
+.directory span,.directory b{font-size:14px}
+.directory b{color:#005a66}
+.directory span{margin-top:5px;color:#314f60}
+.prism main>section{animation:appear .24s ease-out}
+@keyframes appear{from{opacity:.88;translate:0 3px}}
+@media(max-width:600px){.prism main>.hero{min-height:0}.directory a{padding:18px}.directory .art{width:160px}}
+@media(prefers-reduced-motion:reduce){.prism main>section{animation:none}.directory a:hover .art{transform:none}}
+.labHeading .art{width:128px}
+.labHeading a{margin-left:auto}
+.labHeading .art svg{display:block}
+@media(max-width:800px){
+ .labHeading{display:grid;grid-template-columns:1fr 90px;gap:6px;align-items:center}
+ .labHeading .art{grid-area:1/2/3/3;width:90px}
+ .labHeading a{grid-area:1/1;margin:0}
+ .labHeading h1{grid-area:2/1;overflow-wrap:anywhere}
+}
+@media(max-width:480px){.labHeading{grid-template-columns:1fr 64px}.labHeading .art{width:64px}.prism .labHeading h1{font-size:clamp(23px,7vw,32px)}}

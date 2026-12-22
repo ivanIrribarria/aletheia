@@ -1,16 +1,8 @@
-// Small, deterministic teaching models. No service calls or shared state.
-const labs=[
-  ['Segunda solicitud|Second request','Otra persona|Another customer','Reintento de A|Retry from A','Dos plazas disponibles|Two seats available',v=>{
-    const saved=new Map()
-    const capacity=v===2?2:1
-    const steps=['A',v===1?'A':'B','A'].map(key=>{
-      if(saved.has(key))return key+' → 200 ('+saved.get(key)+')'
-      if(saved.size>=capacity)return key+' → 409 SOLD_OUT'
-      saved.set(key,'R0'+(saved.size+1))
-      return key+' → 201 ('+saved.get(key)+')'
-    })
-    return [true,steps.join(' · '),t('Reservas únicas: |Unique bookings: ')+saved.size+' / '+capacity]
-  }],
+import type {Translate} from './locale'
+type Result=[boolean,string,string]
+type Scenario=[string,...string[],(variant:number)=>Result]
+export function simulation(i:number,t:Translate){
+  const cases:(Scenario|null)[]=[null,
   null, // Contract editor
   null, // Queue model
   ['Entrega duplicada|Duplicate delivery','Con deduplicación|Deduplicate','Sin deduplicación|No deduplication',v=>{
@@ -39,42 +31,9 @@ const labs=[
     return [allowed===owner,allowed?'200 · R01':'403 · FORBIDDEN',t('Solo el titular debe recibir la reserva.|Only the owner may receive the booking.')]
   }]
 ]
-const states=labs.map(()=>({variant:0,run:false}))
-function renderLab(){
-  q('#profile').href='cv.html'+(lang?'?lang=en':'')
-  const guided=index===0&&typeof bookingGuide==='function'&&q('#booking')
-  if(q('#booking'))q('#booking').hidden=!guided
-  if(guided){
-    q('#advanced').hidden=q('#demo').hidden=true
-    return bookingGuide()
-  }
-  const custom=[1,2,7].includes(index)
-  q('#advanced').hidden=!custom
-  q('#demo').hidden=custom
-  if(custom)return advanced(index)
-  const [prompt,...options]=labs[index]
-  q('#prompt').textContent=t(prompt)
-  q('#variant').replaceChildren(...options.slice(0,-1).map((text,i)=>new Option(t(text),i)))
-  q('#variant').selectedIndex=states[index].variant
-  q('#variant').onchange=e=>{
-    states[index]={variant:e.target.selectedIndex,run:false}
-    q('#result').replaceChildren()
-  }
-  q('#play').onclick=()=>{
-    states[index].run=true
-    showResult()
-    animate(q('#result'),[{opacity:.4},{opacity:1}],180)
-  }
-  showResult()
-}
-function showResult(){
-  const el=q('#result')
-  el.replaceChildren()
-  if(!states[index].run)return
-  const [ok,trace,detail]=labs[index].at(-1)(states[index].variant)
-  const label=document.createElement('b'),code=document.createElement('code')
-  label.textContent=ok?t('Cumple|Pass'):t('No cumple|Fail')
-  label.classList.toggle('failed',!ok)
-  code.textContent=trace
-  el.append(label,code,detail)
+
+  const scenario=cases[i]
+  if(!scenario)throw new Error('Missing scenario')
+  const [prompt,...options]=scenario
+  return {prompt,options:options.slice(0,-1) as string[],run:options.at(-1) as (variant:number)=>Result}
 }

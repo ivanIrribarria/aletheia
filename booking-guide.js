@@ -1,3 +1,6 @@
+import {q,t,element,picker,currentReport} from './src/runtime.js'
+import {validators,bookingSpec} from './validators.js'
+export {bookingCases,readBooking,bookingGuide,bookingExchanges}
 // The CI sample contains only test UUIDs and four HTTP status/duration pairs.
 const bookingCases=['lastSeat','simultaneousRetry','rejectsBadRequests']
 function readBooking(report,i){
@@ -93,9 +96,6 @@ function requestChecks(v){
     if(v.local)checks.push(['Reservas en memoria|Bookings in memory',v.before+Number(v.expected===201),v.used.size])
   }
   return checks
-}
-function updateBookingSample(){
-  if(!apiView.local&&apiView.report!==currentReport.id+'-'+currentReport.attempt)bookingGuide()
 }
 function bookingGuide(){
   const root=q('#booking'),v=apiView

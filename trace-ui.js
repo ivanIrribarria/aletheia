@@ -1,3 +1,5 @@
+import {element,t,saveModelCheck} from './src/runtime.js'
+export {tracePanel}
 // Only this worker receives the log. It loads fixed, same-origin files.
 const traceState={worker:null,busy:false,ready:false,failed:false,render:()=>{}}
 function releaseTrace(){

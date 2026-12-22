@@ -6,62 +6,7 @@
 <title>Aletheia — Senior SDET</title>
 <link rel="canonical" href="https://aletheia-qa.pages.dev/">
 <link rel="stylesheet" href="style.css">
-<script defer src="scenes.js"></script>
-<script defer src="booking-report.js"></script>
-<script defer src="validators.js"></script>
-<script defer src="advanced.js"></script>
-<script defer src="trace-ui.js"></script>
-<script defer src="booking-guide.js"></script>
-<script defer src="labs.js"></script>
-<script defer src="activity.js"></script>
-<script defer src="app.js"></script>
-<script defer src="glass.js"></script>
 <body class="prism">
-<header><a class="brand" href="#home" aria-label="Aletheia"><img src="aletheia.svg" width="46" height="46" alt="">Alethe<span>ia</span></a>
-<nav><a href="#lab" data-t="Laboratorio|Lab"></a><a href="#ci" data-t="Estado y pruebas|Status & tests"></a><a href="#projects" data-t="Proyectos|Projects"></a><a href="#release">QA Lead</a><a id="profile" href="cv.html" data-t="Perfil y CV ↗|Profile & CV ↗"></a></nav>
-<div class="languages"><button lang="es">ES</button><button lang="en">EN</button></div></header>
-<main id="home">
-<section class="hero">
-<div><small>Iván Irribarría Sánchez &nbsp; / &nbsp; Senior SDET</small>
-<h1><span data-t="Una reserva.|One booking."></span><br><em data-t="Todo un sistema.|A whole system."></em></h1>
-<p data-t="¿Qué ocurre si dos personas reservan la última plaza a la vez? Prueba distintos escenarios y contrasta tus hipótesis con los resultados de la API.|What happens when two people book the last seat at once? Try different scenarios and compare your predictions with the API test results."></p>
-<p class="meaning"><strong lang="grc">ἀλήθεια</strong> <span data-t="· Verdad. Para mí, probar software es sacar a la luz lo que sucede, incluso cuando contradice lo que esperaba.|· Truth. For me, testing software means bringing its behavior to light, even when it contradicts my expectations."></span></p>
-<a class="cta" href="#lab"><span data-t="Explorar Aletheia|Explore Aletheia"></span> ↓</a></div>
-<div class="figure">
-<div class="stage"><div class="stack"></div></div>
-<div class="controls"><button id="prev">←</button><output></output><button id="next">→</button></div>
-</div></section>
-<section id="lab">
-<div class="heading"><h2 data-t="Laboratorio Aletheia|Aletheia lab"></h2><small data-t="01 / Plan de pruebas|01 / Test plan"></small></div>
-<details id="coverage"><summary></summary><div></div></details>
-<div id="tabs"></div>
-<div id="scope"></div>
-<div id="advanced" hidden></div>
-<div id="booking" hidden></div>
-<div id="demo">
-<small data-t="Simulación en tu navegador · Datos de ejemplo|Browser simulation · Sample data"></small>
-<div class="inputs"><label><span id="prompt"></span><select id="variant"></select></label>
-<button id="play" class="cta" data-t="▶ Probar escenario|▶ Run scenario"></button></div>
-<div id="result" role="status"></div>
-</div>
-<article aria-live="polite"><div><small id="topic"></small><h3></h3><div id="tools"></div></div><div><p id="method"></p><strong data-t="Criterio de aceptación|Acceptance criterion"></strong><p id="criterion"></p></div></article>
-</section>
-<section id="ci"><div class="heading"><h2 data-t="Estado de las pruebas|Test status"></h2><small>GitHub Actions · Booking API</small></div>
-<div id="suites" class="switches"></div>
-<div id="activity"><div class="activityHead"><strong role="status"></strong><button type="button" data-t="Actualizar|Refresh"></button></div><small id="chartLabel"></small><div id="runChart"></div><div id="legend"></div><div id="checked"></div></div>
-<div id="runDetail" hidden>
-<div id="runHeader"></div>
-<div id="cases"></div>
-<div id="performance"></div>
-<details id="pipeline"><summary data-t="Pasos de la ejecución|Run steps"></summary><div id="steps"></div></details>
-</div>
-</section>
-<section id="projects"><div class="heading"><h2 data-t="Proyectos|Projects"></h2><small data-t="02 / Desarrollo|02 / Development"></small></div>
-<div class="cards">
-<div><small>Java 21 · PostgreSQL</small><h3>Aletheia Booking</h3><p data-t="La API bloquea la fila del evento para evitar sobreventas y reconoce los reintentos por su clave de idempotencia.|The API locks the event row to prevent overselling and recognizes retries by their idempotency key."></p><a href="#ci" data-suite="1" data-t="Ver resultados ↑|View results ↑"></a></div>
-<div><small>AI engineering</small><h3>Trace AI</h3><p data-t="MiniLM clasifica fallos en tu navegador. Contrasta su hipótesis con las líneas del registro y mide cuándo conviene pedir una revisión.|MiniLM classifies failures in your browser. Compare its hypothesis with the log and measure when to request a review."></p><a href="#ai" data-index="7" data-t="Probar Trace AI ↗|Try Trace AI ↗"></a></div></div></section>
-<section id="release"><div class="heading"><h2 data-t="¿Publicamos?|Ready to ship?"></h2><small>03 / QA Lead</small></div>
-<p data-t="Simula una revisión de entrega. Marca únicamente las comprobaciones que tienen evidencia.|Simulate a release review. Check only the items backed by evidence."></p>
-<div id="checks"></div><p id="verdict" aria-live="polite"></p></section>
-</main><footer data-t="Aletheia · Laboratorio de calidad · Demostraciones locales|Aletheia · Quality engineering lab · Browser demos"></footer>
-</html>
+<div id="root"></div>
+<script type="module" src="/src/main.tsx"></script>
+</body></html>
