@@ -1,8 +1,8 @@
 import {useState} from 'react'
 import {Button,Panel,Segments} from './ui'
 import {useLocale} from './locale'
-import {topics,factNames,type Analysis} from './advice'
-import {useMiniLM} from './useMiniLM'
+import {topics,factNames} from './advice'
+import {useBenchmark} from './useBenchmark'
 import {samples,measure,audit,verify} from './benchmark'
 import './evaluation.css'
 
@@ -15,12 +15,10 @@ const audits=audit()
 const claims=audits.flatMap(a=>a.checks)
 const unsupported=claims.filter(c=>!c.supported).length
 const control=verify([{id:'p95',value:42}],audits[0].expected)[0]
-let last:Analysis|undefined
 export default function Evaluation(){
   const {t,lang}=useLocale()
-  const [result,set]=useState(last)
   const [filter,select]=useState(0)
-  const {analyze,cancel,phase,error}=useMiniLM(data=>{last=data;set(data);select(0)})
+  const {result,start,cancel,phase,error}=useBenchmark()
   const score=result&&measure(result.results)
   const rows=score?.rows.filter(r=>[true,r.outcome!=='correct',r.outcome==='falsePositive',r.prediction===-1][filter])
   const label=(index:number)=>index<0?t('Abstenerse|Abstain'):t(topics[index][0])
@@ -36,7 +34,7 @@ export default function Evaluation(){
     <div className="evalHeader">
       <div><small>MiniLM / QA Lead · v1</small><h2>{t('¿Cuándo se equivoca?|When does it fail?')}</h2></div>
       {phase?<Button onClick={cancel}>{t('Cancelar|Cancel')}</Button>:
-        <Button id="eval-run" tone="primary" onClick={()=>analyze(samples.map(([text])=>text))}>{result?t('Repetir evaluación|Run again'):t('Evaluar 24 casos|Evaluate 24 cases')} →</Button>}
+        <Button id="eval-run" tone="primary" onClick={()=>{select(0);start()}}>{result?t('Repetir evaluación|Run again'):t('Evaluar 24 casos|Evaluate 24 cases')} →</Button>}
     </div>
     <p>{t('16 incidencias de ocho categorías y 8 mensajes sin riesgo demostrado. El clasificador de QA Lead recibe solo el texto. Las etiquetas se usan después para corregir sus respuestas.|16 issues across eight topics and 8 messages with no established risk. The QA Lead classifier receives only the text. Labels are used afterwards to score its answers.')}</p>
     <p>{t('Casos sintéticos en español e inglés. La primera descarga opcional ronda los 35 MB. Todo el análisis se ejecuta en tu navegador.|Synthetic Spanish and English cases. The optional initial download is about 35 MB. Analysis runs in your browser.')}</p>

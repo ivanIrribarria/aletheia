@@ -38,6 +38,7 @@
     if(!w||!h||solid.matches)return
     if(el.matches('[data-segments]:not(#tabs)')){
       const active=el.querySelector('[aria-pressed=true]')
+      if(!active)el.classList.remove('sliding')
       if(active){
         for(const [prop,value] of Object.entries({left:active.offsetLeft,top:active.offsetTop,width:active.offsetWidth,height:active.offsetHeight}))
           el.style.setProperty('--pill-'+prop,value+'px')

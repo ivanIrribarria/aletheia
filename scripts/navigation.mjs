@@ -29,13 +29,13 @@ try{
   await check('#advanced textarea')
   await p.click('nav a[href="#lab"]')
   await check('.directory')
-  assert.equal(await p.locator('.directory a').count(),13)
+  assert.equal(await p.locator('.directory a').count(),14)
   await p.click('.directory a[href="#backend"]')
   await check('.apiMenu')
   await p.locator('.apiHead button').last().click()
   await p.click('.apiPath button')
   assert.match(await p.locator('.apiInfo').innerText(),/201/)
-  for(let i=1;i<13;i++){
+  for(let i=1;i<14;i++){
    await p.locator('#tabs button').nth(i).click()
    await p.waitForSelector('#tabs button:nth-of-type('+(i+1)+')[aria-pressed=true]')
    if(i===1){
@@ -80,6 +80,24 @@ try{
     await p.locator('.evaluation .switches button').first().click()
     await p.locator('.evalList summary').first().click()
     assert.equal(await p.locator('.evalList details[open] meter').count(),8)
+   }else if(i===13){
+    await check('.calMetrics')
+    const metrics=p.locator('.calMetrics strong')
+    const baseline=await metrics.allTextContents()
+    assert.equal(await p.locator('.calibration .evalList details').count(),0)
+    await p.locator('#cal-similarity').press('End')
+    assert.deepEqual(await metrics.allTextContents(),['—','0 %','0 %'])
+    await p.locator('#cal-similarity').press('Home')
+    await p.locator('#cal-margin').press('Home')
+    assert.equal(await metrics.last().innerText(),'100 %')
+    await p.locator('.calibration .switches button').first().click()
+    assert.notDeepEqual(await metrics.allTextContents(),baseline)
+    await p.locator('.calibration .evalList summary').first().click()
+    await p.waitForSelector('.calibration .evalList details[open] p')
+    await p.click('#reset-calibration')
+    assert.deepEqual(await metrics.allTextContents(),baseline)
+    assert.equal(await p.locator('.calibration .evalList details').count(),0)
+    assert.equal(modelLoads,2)
    }else{
     await p.click('#play')
     await check('#result code')
@@ -235,7 +253,7 @@ try{
   await check('.hero')
   for(const width of [320,390,1040]){
    await p.setViewportSize({width,height:810})
-   for(const [hash,sel] of [['eval','.evaluation'],['visual','.comparison'],['release','.qaQueue'],['ai','.trace'],['ci/performance','#suites'],['backend','.apiHead'],['lab','.directory'],['projects','#projects-page'],['home','.hero']]){
+   for(const [hash,sel] of [['calibration','.calibration'],['eval','.evaluation'],['visual','.comparison'],['release','.qaQueue'],['ai','.trace'],['ci/performance','#suites'],['backend','.apiHead'],['lab','.directory'],['projects','#projects-page'],['home','.hero']]){
     await p.goto(base+'?lang=en#'+hash)
     console.log(width,hash)
     await check(sel)

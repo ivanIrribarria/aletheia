@@ -8,7 +8,7 @@ Use Node 22.20 and `npm ci`, then `npm run dev`. Run `npm run check` for TypeScr
 
 React mounts one view per link. Start at [Labs](https://aletheia-qa.pages.dev/#lab), [Reports](https://aletheia-qa.pages.dev/#ci), [Projects](https://aletheia-qa.pages.dev/#projects) or [QA Lead](https://aletheia-qa.pages.dev/#release). Add `?lang=en` before the hash for English. The TypeScript views in `src/` reuse JavaScript lab and reporting engines. The CV is a separate React entry point. Shared buttons, links, segment groups, language controls, headings, panels and selects live in `src/ui.tsx`. Use primary for the main action and secondary for supporting actions. Use links for navigation. The DOM engines use the same data attributes through `src/runtime.js`. Shared materials and interaction states live in `src/ui.css`, with page layouts in the lower-priority CSS layer in `style.css`.
 
-Thirteen interactive examples run locally. They do not execute server tests, consume API tokens or dispatch CI jobs.
+Fourteen interactive examples run locally. They do not execute server tests, consume API tokens or dispatch CI jobs.
 
 [Portfolio](https://aletheia-qa.pages.dev/) · [Profile](https://aletheia-qa.pages.dev/cv?lang=en) · [English CV](https://aletheia-qa.pages.dev/cv-en.pdf) · [CV en español](https://aletheia-qa.pages.dev/cv-es.pdf)
 
@@ -100,3 +100,9 @@ MiniLM is an encoder. The Go, No-Go or defer recommendation is drafted with bili
 - False positive rate counts emitted topics on negative examples divided by eight. Correct abstention is its complement. Unnecessary abstention counts unanswered positive examples divided by sixteen.
 - The independent numeric audit exercises the same gate evaluator and report fact builder on four synthetic releases. It compares emitted numbers to fixed expected values, including cases with no k6 or no CI report. Missing fields are counted separately. A deliberately incorrect p95 is checked outside the totals. The metric does not cover unrestricted prose or estimate the hallucination rate of a generative model.
 - The lab does not change release gates, decisions, or model thresholds. Run `npm run build` and `npm run test:ui` for browser checks.
+
+### Interactive threshold calibration
+
+[Calibration](https://aletheia-qa.pages.dev/#calibration) and [AI evaluation](https://aletheia-qa.pages.dev/#eval) share one in-memory set of 24 MiniLM score vectors. Run either first. Moving the sliders applies the worker's classifier from `trace/decision.mjs` to those scores without requesting new inference. Similarity and top-two margin are cutoffs on model scores, not calibrated probabilities. Truncated inputs still abstain.
+
+The chart sweeps 101 similarity thresholds from 0 to 1 at the selected margin. Precision is correct topics divided by predictions and is undefined when the model emits no predictions. False positive rate uses the eight negative examples. Coverage is the share of all 24 cases receiving a topic. Differences in percentage points and changed cases use the original QA Lead predictions as the reference. The two alternative presets illustrate tradeoffs only. Changes stay within the lab. Validate any candidate thresholds on independent examples before deployment.

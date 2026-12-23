@@ -1,3 +1,4 @@
+import {classify} from './decision.mjs'
 import * as ort from './ort.wasm.min.mjs'
 
 ort.env.wasm.numThreads=1
@@ -88,10 +89,8 @@ self.onmessage=async({data})=>{
         .replace(/\b[a-z][a-z0-9_]*_(key|pkey|fkey|idx)\b/gi,'database constraint')
       const [query]=await encode([normal])
       const scores=references.map(group=>Math.max(...group.map(v=>v.reduce((sum,x,j)=>sum+x*query.vector[j],0))))
-      const ranked=scores.map((score,id)=>({score,id})).sort((a,b)=>b.score-a.score)
-      const first=ranked[0]
-      const uncertain=first.score<(review ? .45 : .4)||first.score-ranked[1].score<.055||query.truncated
-      results.push({scores,prediction:uncertain?(review?-1:3):first.id,truncated:query.truncated})
+      const prediction=classify(scores,query.truncated,review?undefined:{similarity:.4,margin:.055})
+      results.push({scores,prediction:!review&&prediction===-1?3:prediction,truncated:query.truncated})
     }
     self.postMessage({results,ms:Math.round(performance.now()-start)})
   }catch{self.postMessage({error:true})}

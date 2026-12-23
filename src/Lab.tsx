@@ -10,6 +10,7 @@ import {bookingGuide} from '../booking-guide.js'
 import {advanced} from '../advanced.js'
 import {setLanguage} from './runtime.js'
 
+const Calibration=lazy(()=>import('./Calibration'))
 const Evaluation=lazy(()=>import('./Evaluation'))
 const Visual=lazy(()=>import('./Visual'))
 
@@ -73,10 +74,12 @@ export default function Lab({i}:{i:number}){
     <div id="scope"><strong>{t(kind(i))}</strong><span>{t(done)}</span><span>{t('Pendiente · |Pending · ')}{t(next)}</span>
       {automated&&<ActionLink href={reportLink(i)}>{t('Ver informe|View report')} →</ActionLink>}
       {i===11&&<ActionLink href="#ui">{t('Componentes|Components')} →</ActionLink>}
+      {i===13&&<ActionLink href="#eval">{t('Ver evaluación|View evaluation')} →</ActionLink>}
+      {i===12&&<ActionLink href="#calibration">{t('Calibrar|Calibrate')} →</ActionLink>}
       {i===12&&<ActionLink href="#release">{t('Ver asistente|View assistant')} →</ActionLink>}
       {i===8&&<ActionLink href="#release">{t('Revisar entrega|Review release')} →</ActionLink>}
     </div>
-    {i===12?<Evaluation/>:i===11?<Visual/>:automated?<Engine key={i} i={i}/>:<Simulation key={i} i={i}/>}
+    {i===13?<Calibration/>:i===12?<Evaluation/>:i===11?<Visual/>:automated?<Engine key={i} i={i}/>:<Simulation key={i} i={i}/>}
     <article aria-live="polite"><div><small>{row[lang]}</small><h3>{row[2+lang]}</h3><div id="tools">{row[6]}</div></div>
       <div><p>{row[4+lang]}</p><strong>{t('Criterio de aceptación|Acceptance criterion')}</strong><p>{t(criteria[i])}</p></div></article>
   </section>

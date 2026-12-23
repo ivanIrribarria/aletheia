@@ -4,7 +4,7 @@ import {priority,rating} from './risks'
 import type {useReviews} from './reviews'
 
 type Review=ReturnType<typeof useReviews>
-export type Match={prediction:number,scores:number[]}
+export type Match={prediction:number,scores:number[],truncated:boolean}
 export type Analysis={results:Match[],ms:number}
 export type Signoff={decision:'Go'|'No-Go',reason:string,at:string}
 export const topics=[

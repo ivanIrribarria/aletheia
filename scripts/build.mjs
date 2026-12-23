@@ -19,7 +19,7 @@ for(const [file,expected] of Object.entries({
     throw Error('Unexpected MiniLM asset: '+file)
 }
 const files = [
-  ...runtime,'trace/model_quantized.onnx','trace/vocab.txt','trace/worker.mjs',
+  ...runtime,'trace/model_quantized.onnx','trace/vocab.txt','trace/worker.mjs','trace/decision.mjs',
   'trace/LICENSE-model.txt','trace/LICENSE-runtime.txt','trace/NOTICE.txt',
   'cv-es.pdf','cv-en.pdf','aletheia.svg','booking-report.js','fonts/LICENSE','_headers'
 ]

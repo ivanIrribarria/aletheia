@@ -6,7 +6,7 @@ export default function Directory(){
   const {t,lang}=useLocale()
   return <section id="lab-page">
     <PageHeading title={t('Laboratorio Aletheia|Aletheia lab')}><small>01 / {t('Plan de pruebas|Test plan')}</small></PageHeading>
-    <p>{t('13 casos · 1 suite visual · 3 con pruebas en CI · 2 con IA local · 7 simulaciones|13 cases · 1 visual suite · 3 with CI tests · 2 with local AI · 7 simulations')}</p>
+    <p>{t('14 casos · 1 suite visual · 3 con pruebas en CI · 3 con IA local · 7 simulaciones|14 cases · 1 visual suite · 3 with CI tests · 3 with local AI · 7 simulations')}</p>
     <div className="directory">{rows.map((row,i)=><a data-panel="" key={i} href={'#'+anchors[i]}>
       <small>{String(i+1).padStart(2,'0')} / {t(kind(i))}</small>
       <Illustration i={i}/><h2>{row[lang]} →</h2>
