@@ -79,3 +79,9 @@ The app keeps decisions and the checklist in session storage for this report, wi
 - Payments, authorization, recovery, critical end-to-end flows and rollback ownership are manual checks. Reviewers cannot toggle the automated results.
 
 The local navigation suite exercises evidence links, loss of CI access, a running workflow, threshold failure, skipped and missing tests, failure and reset on a new attempt. Its fixtures are not part of the production site.
+
+### Risk register and executive report
+
+The bilingual QA Lead simulation uses a 5 × 5 likelihood and impact matrix. Select a cell and save a finding to register a risk. Defects use S1 to S4 severity. Open risks scoring 15–25 and S1/S2 defects block release. Scores 6–14 and S3 defects keep the decision pending. Lower findings remain visible for follow-up. Mitigation and resolution require a note. Reopening restores the original decision rule. Go is a recommendation for human approval only.
+
+The register is per Booking attempt and visual report, stored in the tab session. Use fictional data. Download the executive report in the current language as a standalone HTML file and use browser print to save a PDF. It includes saved findings, owners, resolutions, test summaries, evidence links, manual confirmations and visual decisions. Links open Aletheia and require a connection. The download stays local and does not trigger a workflow.
