@@ -58,7 +58,8 @@ export default function Home(){
       }}
       onPointerLeave={e=>{e.currentTarget.style.removeProperty('--tilt');e.currentTarget.style.removeProperty('--pitch')}}>
       <div className="stack" aria-hidden="true">{artwork.map((html,j)=>{
-        const d=(j-i+rows.length+5)%rows.length-5
+        const half=Math.floor(rows.length/2)
+        const d=(j-i+rows.length+half)%rows.length-half
         return <div key={j} className="plate" inert={d!==0}
           style={{'--pos':Math.sign(d)} as CSSProperties} dangerouslySetInnerHTML={html}/>
       })}</div>

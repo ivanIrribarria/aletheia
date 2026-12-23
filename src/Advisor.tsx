@@ -1,8 +1,9 @@
-import {useEffect,useRef,useState} from 'react'
+import {useMiniLM} from './useMiniLM'
+import {useState} from 'react'
 import {useLocale} from './locale'
 import {useReviews} from './reviews'
-import {Button,Panel} from './ui'
-import {draft,signals,topics} from './advice'
+import {ActionLink,Button,Panel} from './ui'
+import {draft,signals,topics,reportFacts,factNames} from './advice'
 import './advisor.css'
 
 export function Recommendation(){
@@ -18,8 +19,7 @@ export function Recommendation(){
     return [{title:t(title),action:t(action),source:items[i].label,score:scores[prediction]}]
   })??[]
   const text=draft(review,t)
-  const load=automatic.load
-  const total=(cases:typeof automatic.backend)=>cases.reduce((sum,c)=>sum+c.passed,0)
+  const facts=reportFacts(automatic,!!source.report)
   return <>
     {analysis&&!source.busy&&<div className="qaDraft">
       <small>MiniLM · {analysis.ms} ms · {analysis.results.length}/{items.length} {t('señales analizadas|signals analyzed')}</small>
@@ -27,7 +27,7 @@ export function Recommendation(){
       <p><b>{text[0]}</b></p>
       {source.run&&<p>Booking #{source.run.run_number} · {source.run.head_sha.slice(0,7)} · {source.run.updated_at}</p>}
       <ul>{text.slice(1).map((line,i)=><li key={i}>{line}</li>)}</ul>
-      <p>{source.report&&<>JUnit · {total(automatic.backend)} {t('pruebas de API superadas|API tests passed')} · {total(automatic.contract)} {t('de contrato|contract tests passed')} / </>}{load&&<>k6 · {load.requests} HTTP · p95 {load.times[2]} ms · {load.errors} {t('errores|errors')} / </>}Playwright · {automatic.good}/{automatic.shots.length} {t('capturas|screenshots')}</p>
+      <p>{facts.map(({id,value})=>t(factNames[id])+' '+value).join(' · ')}</p>
       <h3>{t('Riesgos a investigar|Risks to investigate')}</h3>
       <p>{t('Hipótesis de MiniLM. La similitud mide cercanía textual, no la probabilidad de un fallo.|MiniLM hypotheses. Similarity measures textual closeness, not failure probability.')}</p>
       {suggestions.slice(0,3).map(s=><div className="qaSuggestion" key={s.title}>
@@ -46,40 +46,8 @@ export default function Advisor(){
   const {t}=useLocale()
   const review=useReviews()
   const {analysis,setAnalysis,source,signoff,sign,blocked}=review
-  const worker=useRef<Worker|null>(null)
-  const timer=useRef<number|undefined>(undefined)
-  const [phase,progress]=useState('')
   const [reason,write]=useState('')
-  const [error,fail]=useState(false)
-  function stop(){
-    clearTimeout(timer.current)
-    worker.current?.terminate()
-    worker.current=null
-  }
-  useEffect(()=>stop,[])
-  function analyze(){
-    fail(false)
-    progress('Cargando modelo…|Loading model…')
-    function abort(){stop();fail(true);progress('')}
-    try{
-      const task=new Worker('trace/worker.mjs?v=3',{type:'module'})
-      worker.current=task
-      timer.current=window.setTimeout(abort,120000)
-      task.onerror=abort
-      task.onmessage=({data})=>{
-        if(task!==worker.current)return
-        if(data.error)return abort()
-        if(data.phase){
-          progress(data.phase==='analyse'?'MiniLM · '+(data.done+1)+' / '+data.total:'Preparando MiniLM…|Preparing MiniLM…')
-          return
-        }
-        stop()
-        progress('')
-        setAnalysis(data)
-      }
-      task.postMessage({mode:'release',groups:topics.map(topic=>topic.slice(2)),logs:signals(review,t).slice(0,16).map(item=>item.text.slice(0,400))})
-    }catch{abort()}
-  }
+  const {phase,error,analyze,cancel}=useMiniLM(setAnalysis)
   function decide(decision:'Go'|'No-Go'){
     if(!reason.trim()||source.busy||phase||(decision==='Go'&&blocked))return
     sign({decision,reason:reason.trim(),at:new Date().toISOString()})
@@ -89,10 +57,11 @@ export default function Advisor(){
     <div className="advisorTop">
       <div><small>MiniLM / {t('En este dispositivo|On this device')}</small>
         <h2>{t('Asistente de QA Lead|QA Lead assistant')}</h2></div>
-      {phase?<Button onClick={()=>{stop();progress('')}}>{t('Cancelar|Cancel')}</Button>:
-        <Button id="analyze-release" tone="primary" disabled={source.busy} onClick={analyze}>{analysis?t('Volver a analizar|Analyze again'):t('Analizar evidencias|Analyze evidence')} →</Button>}
+      {phase?<Button onClick={cancel}>{t('Cancelar|Cancel')}</Button>:
+        <Button id="analyze-release" tone="primary" disabled={source.busy} onClick={()=>analyze(signals(review,t).slice(0,16).map(item=>item.text))}>{analysis?t('Volver a analizar|Analyze again'):t('Analizar evidencias|Analyze evidence')} →</Button>}
     </div>
     <p>{t('MiniLM relaciona hallazgos, revisiones y controles con posibles riesgos. Las reglas Go/No-Go redactan el dictamen con resultados verificables. Descarga opcional de unos 35 MB. Tus notas se procesan aquí.|MiniLM links findings, reviews and checks to potential risks. Go/No-Go rules compose the assessment from verifiable results. Optional download of about 35 MB. Your notes are processed here.')}</p>
+    <ActionLink href="#eval">{t("Evaluar asistente|Evaluate assistant")} →</ActionLink>
     <div role="status">{phase?t(phase):error?t('No se pudo ejecutar MiniLM. Puedes revisar y decidir manualmente.|MiniLM could not run. You can still review and decide manually.'):''}</div>
     <Recommendation/>
     <details className="humanChoice">

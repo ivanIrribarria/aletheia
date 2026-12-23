@@ -62,3 +62,18 @@ export function draft(r:Review,t:Translate){
   if(source.error||!source.last)lines.push(t('Datos guardados. Confirma la vigencia de CI antes de publicar.|Saved data. Verify CI freshness before release.'))
   return lines
 }
+
+export const factNames={
+  api:'JUnit API ✓',contracts:'OpenAPI ✓',http:'k6 HTTP',p95:'p95 (ms)',errors:'Errores HTTP|HTTP errors',
+  good:'Playwright ✓',shots:'Capturas|Screenshots'
+}
+export type Fact={id:keyof typeof factNames,value:number}
+export function reportFacts(automatic:Pick<Review['automatic'],'load'|'backend'|'contract'|'good'> & {shots:unknown[]},hasReport:boolean){
+  const facts:Fact[]=[]
+  const total=(cases:typeof automatic.backend)=>cases.reduce((sum,c)=>sum+c.passed,0)
+  if(hasReport)facts.push({id:'api',value:total(automatic.backend)},{id:'contracts',value:total(automatic.contract)})
+  const load=automatic.load
+  if(load)facts.push({id:'http',value:load.requests},{id:'p95',value:load.times[2]},{id:'errors',value:load.errors})
+  facts.push({id:'good',value:automatic.good},{id:'shots',value:automatic.shots.length})
+  return facts
+}

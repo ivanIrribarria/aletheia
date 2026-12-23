@@ -29,13 +29,13 @@ try{
   await check('#advanced textarea')
   await p.click('nav a[href="#lab"]')
   await check('.directory')
-  assert.equal(await p.locator('.directory a').count(),12)
+  assert.equal(await p.locator('.directory a').count(),13)
   await p.click('.directory a[href="#backend"]')
   await check('.apiMenu')
   await p.locator('.apiHead button').last().click()
   await p.click('.apiPath button')
   assert.match(await p.locator('.apiInfo').innerText(),/201/)
-  for(let i=1;i<12;i++){
+  for(let i=1;i<13;i++){
    await p.locator('#tabs button').nth(i).click()
    await p.waitForSelector('#tabs button:nth-of-type('+(i+1)+')[aria-pressed=true]')
    if(i===1){
@@ -61,13 +61,32 @@ try{
       await button.click()
       await p.locator('.comparison img').evaluateAll(imgs=>Promise.all(imgs.map(el=>el.decode())))
     }
+   }else if(i===12){
+    await check('#eval-run')
+    assert.equal(modelLoads,1)
+    assert.match(await p.locator('.audit .evalMetric').innerText(),/0\/20/)
+    assert.match(await p.locator('.evalControl').innerText(),/alterada detectada/)
+    await p.click('#eval-run')
+    await p.waitForSelector('.evalResults',{timeout:30000})
+    const counts=await p.locator('.evalList details').evaluateAll(rows=>rows.map(r=>r.dataset.outcome))
+    assert.equal(counts.length,24)
+    const fp=counts.filter(c=>c==='falsePositive').length
+    const missed=counts.filter(c=>c==='miss').length
+    const wrong=counts.filter(c=>c==='wrong').length
+    const metrics=await p.locator('.evalMetrics span').allTextContents()
+    assert.deepEqual(metrics.map(m=>m.split(' ')[0]),[(16-missed-wrong)+'/'+(16-missed+fp),fp+'/8',(8-fp)+'/8',missed+'/16'])
+    await p.locator('.evaluation .switches button').nth(2).click()
+    assert.equal(await p.locator('.evalList details').count(),fp)
+    await p.locator('.evaluation .switches button').first().click()
+    await p.locator('.evalList summary').first().click()
+    assert.equal(await p.locator('.evalList details[open] meter').count(),8)
    }else{
     await p.click('#play')
     await check('#result code')
    }
    console.log(i,await p.locator('h1').innerText())
   }
-  assert.equal(modelLoads,1)
+  assert.equal(modelLoads,2)
   await p.click('#tabs button:text-is("IA")')
   await p.click('#scope a')
   await check('#runChart .runBar')
@@ -102,7 +121,7 @@ try{
     await p.goBack()
     await p.waitForSelector('.qaQueue')
   }
-  assert.equal(modelLoads,1)
+  assert.equal(modelLoads,2)
   async function analyze(pattern){
     await p.click('#analyze-release')
     await p.waitForSelector('.advisor .qaDraft',{timeout:30000})
@@ -216,7 +235,7 @@ try{
   await check('.hero')
   for(const width of [320,390,1040]){
    await p.setViewportSize({width,height:810})
-   for(const [hash,sel] of [['visual','.comparison'],['release','.qaQueue'],['ai','.trace'],['ci/performance','#suites'],['backend','.apiHead'],['lab','.directory'],['projects','#projects-page'],['home','.hero']]){
+   for(const [hash,sel] of [['eval','.evaluation'],['visual','.comparison'],['release','.qaQueue'],['ai','.trace'],['ci/performance','#suites'],['backend','.apiHead'],['lab','.directory'],['projects','#projects-page'],['home','.hero']]){
     await p.goto(base+'?lang=en#'+hash)
     console.log(width,hash)
     await check(sel)

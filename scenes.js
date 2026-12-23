@@ -36,7 +36,8 @@ export function scene(i){
     ()=>at(105,107,1.05,page)+at(252,107,1.05,page)+at(178,57,1.45,page+path('M10 31H81','none','class="scan" stroke="#00b6c8" opacity="0"'))+at(248,192,1.55,check),
     ()=>wire('M70 208L220 281 370 208')+at(119,193,.72,server)+at(321,193,.72,'<g class="recovery">'+server+'</g>')+at(220,75,.9,pulse+path('M-70 0H-35L-17-41 4 41 22-18 33 0H70','none','class="signal" stroke="#00b7c9" stroke-width="6" pathLength="100" stroke-dasharray="18 110"'))+at(220,237,.85,check),
     ()=>at(121,175,.93,db)+at(324,186,.93,db)+at(220,145,1.26,shield+'<g class="guard">'+shield+'</g>')+path('M201 140v-16a19 19 0 0 1 38 0v16','none','stroke-width="8"')+box(190,138,60,48,8,white)+dot(220,158,6,ink)+path('M220 158v11'),
-    ()=>at(220,146,1.42,screen+box(-79,-24,73,55,7,glass)+box(6,-24,73,55,7,white)+path('M0-51V52','none','stroke-width="4"')+dot(0,4,12,aqua)+path('M-65 11l20-13 13 9 10-6M18 11l20-13 13 9 10-6','none','class="signal" pathLength="100"'))+at(342,196,1.25,check)
+    ()=>at(220,146,1.42,screen+box(-79,-24,73,55,7,glass)+box(6,-24,73,55,7,white)+path('M0-51V52','none','stroke-width="4"')+dot(0,4,12,aqua)+path('M-65 11l20-13 13 9 10-6M18 11l20-13 13 9 10-6','none','class="signal" pathLength="100"'))+at(342,196,1.25,check),
+    ()=>at(183,153,1.52,screen+chart)+path('M284 186L346 249','none','stroke-width="24"')+dot(257,152,62,glass)+at(257,152,1.65,check)+wire('M104 237L166 269 224 238')
   ]
   return '<svg aria-hidden="true" viewBox="0 0 440 330" fill="none" stroke="'+ink+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+
     '<defs><linearGradient id="glassFace'+i+'" x2=".95" y2=".35"><stop stop-color="#fff"/><stop offset=".48" stop-color="#60f5f0"/><stop offset="1" stop-color="#00aecf"/></linearGradient></defs>'+

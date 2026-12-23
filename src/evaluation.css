@@ -1,0 +1,21 @@
+.evaluation{padding:clamp(15px,3vw,34px);margin:18px 0;overflow-wrap:anywhere}
+.evalHeader{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.evaluation h2{font-size:clamp(26px,3vw,40px);margin:6px 0}
+.evaluation h3{font-size:clamp(20px,2.1vw,28px);margin:14px 0;letter-spacing:-.03em}
+.evaluation p,.evaluation li,.evaluation details{font-size:15px;max-width:85ch;margin:9px 0}
+.evaluation summary{cursor:pointer;color:var(--ink);font-weight:550}
+.evalMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:10px}
+.evalMetric{background:#ffffffad;border-radius:18px;border:var(--edge);padding:16px;display:grid;gap:9px;font-size:14px;align-content:start}
+.evalMetric strong{font-size:28px;line-height:1.15}
+.evalMetric progress{width:100%;height:10px;accent-color:#007987}
+.evalMetric[data-alert=true] strong,.evalList details:not([data-outcome=correct]) b{color:#8e3024}
+.evalMetric[data-alert=true] progress{accent-color:#c44939}
+.evalList details,.audit details{max-width:none;padding:12px;background:#ffffffa8;border-radius:12px}
+.evalList b{color:#00634c;margin-right:10px}
+.evalScore{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 52px;align-items:center;gap:6px;font-size:14px}
+.evalScore meter{width:100%}
+.audit,.evalResults{margin-top:22px;border-top:1px solid var(--rule);padding-top:18px}
+.audit .evalMetric{max-width:410px;margin:14px 0}
+.evalControl{padding:10px;background:#fff2ce;border-radius:10px}
+.evaluation .switches{margin:16px 0}
+.evaluation [role=status]{font-weight:600;color:var(--accent)}

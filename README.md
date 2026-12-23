@@ -8,7 +8,7 @@ Use Node 22.20 and `npm ci`, then `npm run dev`. Run `npm run check` for TypeScr
 
 React mounts one view per link. Start at [Labs](https://aletheia-qa.pages.dev/#lab), [Reports](https://aletheia-qa.pages.dev/#ci), [Projects](https://aletheia-qa.pages.dev/#projects) or [QA Lead](https://aletheia-qa.pages.dev/#release). Add `?lang=en` before the hash for English. The TypeScript views in `src/` reuse JavaScript lab and reporting engines. The CV is a separate React entry point. Shared buttons, links, segment groups, language controls, headings, panels and selects live in `src/ui.tsx`. Use primary for the main action and secondary for supporting actions. Use links for navigation. The DOM engines use the same data attributes through `src/runtime.js`. Shared materials and interaction states live in `src/ui.css`, with page layouts in the lower-priority CSS layer in `style.css`.
 
-Twelve interactive examples run locally. They do not execute server tests, consume API tokens or dispatch CI jobs.
+Thirteen interactive examples run locally. They do not execute server tests, consume API tokens or dispatch CI jobs.
 
 [Portfolio](https://aletheia-qa.pages.dev/) · [Profile](https://aletheia-qa.pages.dev/cv?lang=en) · [English CV](https://aletheia-qa.pages.dev/cv-en.pdf) · [CV en español](https://aletheia-qa.pages.dev/cv-es.pdf)
 
@@ -91,3 +91,12 @@ The register is per Booking attempt and visual report, stored in the tab session
 Open [QA Lead](https://aletheia-qa.pages.dev/#release) and choose **Analyze evidence**. This optional action reuses Trace AI's same-origin MiniLM assets with a dedicated Web Worker. It matches up to 16 signals from open findings, rejected reviews and outstanding checks to eight bilingual risk topics. If all checks pass, the prompt for further investigation concerns recovery beyond the bounded load test. Scores are cosine similarities, not failure probabilities. The worker abstains for a top score below 0.45, a lead below 0.055 or a truncated token sequence. These are heuristic cutoffs. Up to three distinct matches are shown with their source and a follow-up check.
 
 MiniLM is an encoder. The Go, No-Go or defer recommendation is drafted with bilingual templates from the full gate state. Suggestions never change gates, findings or manual decisions. The reviewer can record a justified simulated No-Go independently of the model, or a Go when the gates permit. Evidence changes invalidate the analysis and decision. Both are in memory until reload and can be included in the downloaded executive report. Model download failure leaves the manual path available. No reviewer text is sent to a model API.
+
+### AI evaluation
+
+[Evaluate the QA Lead assistant](https://aletheia-qa.pages.dev/#eval) runs the shared MiniLM worker, reference topics and abstention policy locally on demand. The 24 fixed synthetic inputs in `src/benchmark.ts` cover eight risk topics in English and Spanish plus eight cases with insufficient, negated or irrelevant evidence. Labels are withheld from the worker. Results stay in page memory. Review the error filters and expand a case to inspect its scores. These examples are a small diagnostic set, not an estimate of production performance.
+
+- Precision counts correct topics divided by all non-abstained predictions. A dash means no predictions.
+- False positive rate counts emitted topics on negative examples divided by eight. Correct abstention is its complement. Unnecessary abstention counts unanswered positive examples divided by sixteen.
+- The independent numeric audit exercises the same gate evaluator and report fact builder on four synthetic releases. It compares emitted numbers to fixed expected values, including cases with no k6 or no CI report. Missing fields are counted separately. A deliberately incorrect p95 is checked outside the totals. The metric does not cover unrestricted prose or estimate the hallucination rate of a generative model.
+- The lab does not change release gates, decisions, or model thresholds. Run `npm run build` and `npm run test:ui` for browser checks.
