@@ -37,6 +37,20 @@ if perf.exists():
 data = dict(id=int(os.environ['GITHUB_RUN_ID']), attempt=int(os.environ['GITHUB_RUN_ATTEMPT']),
             sha=os.environ['GITHUB_SHA'], cases=cases, pairs=pairs,
             spec=json.loads(Path('backend/src/main/resources/static/openapi.json').read_text()))
+flow = Path('/tmp/flow.json')
+if flow.exists():
+    result = json.loads(flow.read_text())
+    assert re.fullmatch('[a-f0-9-]{36}', result['booking']) and result['attempts'] == 2 and result['messages'] == 1
+    data['flow'] = dict(booking=result['booking'], attempts=2, messages=1)
+steady = Path('/tmp/steady')
+if steady.exists():
+    windows = [[] for _ in range(6)]
+    for line in steady.read_text().splitlines():
+        if line.startswith('steady='):
+            index, ms, error = json.loads(line[7:])
+            assert type(index) is int and 0 <= index < 6 and 0 <= ms <= 60000 and error in (0, 1)
+            windows[index].append([round(ms, 3), error])
+    data['steady'] = windows
 raw = json.dumps(data, separators=(',', ':'), allow_nan=False).encode()
 with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
     print('archive=' + base64.b64encode(gzip.compress(raw)).decode(), file=output)

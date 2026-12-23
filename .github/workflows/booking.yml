@@ -25,6 +25,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - run: node backend/verify.mjs
       - id: verify
         run: sh mvnw -B -ntp verify
         working-directory: backend
@@ -44,6 +45,13 @@ jobs:
           docker exec db psql -U athene -c "UPDATE events SET remaining=100 WHERE id=1"
           docker run --rm -i --network host grafana/k6:0.57.0 run --log-format raw --log-output stdout --quiet - < performance/booking.js | tee /tmp/perf || status=$?
           grep '^k6=' /tmp/perf >> "$GITHUB_OUTPUT"
+          docker run -d -p 127.0.0.1:5672:5672 -e RABBITMQ_DEFAULT_USER=runner -e RABBITMQ_DEFAULT_PASS=temporary rabbitmq:4-alpine
+          docker run -d -p 127.0.0.1:8025:8025 -p 127.0.0.1:1025:1025 axllent/mailpit:v1.24.2
+          docker run -d -p 127.0.0.1:8089:8080 wiremock/wiremock:3.13.1
+          python3 -m venv /tmp/flow
+          /tmp/flow/bin/pip install pika==1.3.2
+          /tmp/flow/bin/python backend/flow.py
+          docker run --rm -i --network host grafana/k6:0.57.0 run --log-format raw --log-output stdout --quiet - < performance/steady.js | tee /tmp/steady || status=$?
           exit ${status:-0}
       - name: Prepare public request report
         id: archive

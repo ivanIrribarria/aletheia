@@ -45,6 +45,7 @@ class Reservations {
         UUID id = UUID.randomUUID();
         db.update("UPDATE events SET remaining=remaining-1 WHERE id=?", eventId);
         db.update("INSERT INTO bookings(id,event_id,request_key) VALUES (?,?,?)", id, eventId, request);
+        db.update("INSERT INTO booking_outbox(booking_id) VALUES (?)", id);
         return ResponseEntity.status(201).body(new Booking(id, eventId));
     }
 }

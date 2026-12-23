@@ -9,3 +9,6 @@ CREATE TABLE IF NOT EXISTS bookings (
   UNIQUE (event_id, request_key)
 );
 INSERT INTO events VALUES (1, 1) ON CONFLICT DO NOTHING;
+CREATE TABLE IF NOT EXISTS booking_outbox (
+  booking_id UUID PRIMARY KEY REFERENCES bookings(id) ON DELETE CASCADE
+);
