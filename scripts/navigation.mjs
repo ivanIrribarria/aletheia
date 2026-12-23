@@ -32,6 +32,8 @@ try{
   assert.equal(await p.locator('.directory a').count(),14)
   await p.click('.directory a[href="#backend"]')
   await check('.apiMenu')
+  const booking=await p.locator('.labEvidence code').innerText()
+  assert.match(booking,/bookingId · [0-9a-f-]{36}/)
   await p.locator('.apiHead button').last().click()
   await p.click('.apiPath button')
   assert.match(await p.locator('.apiInfo').innerText(),/201/)
@@ -39,9 +41,20 @@ try{
    await p.locator('#tabs button').nth(i).click()
    await p.waitForSelector('#tabs button:nth-of-type('+(i+1)+')[aria-pressed=true]')
    if(i===1){
+    await p.selectOption('#compat','2')
+    assert.equal(await p.locator('.ruleRow').count(),2)
+    await check('.labEvidence details[open]')
+    await p.selectOption('#compat','1')
+    assert.match(await p.locator('.labEvidence [role=status]').innerText(),/Compatible/)
     await p.fill('#advanced textarea','{}')
     await p.waitForSelector('.feedback.bad')
-   }else if(i===2)await check('#advanced .bar')
+   }else if(i===2){
+    await check('#advanced .bar')
+    await p.locator('.steadyBars button').last().click()
+    assert.match(await p.locator('.labEvidence [role=status]').innerText(),/25–30 s/)
+    await p.click('.labEvidence summary')
+    await check('.labEvidence .ruleRow')
+   }
    else if(i===7){
     assert.equal(modelLoads,0)
     assert.equal(await p.locator('.trace .stop').isVisible(),false)
@@ -99,6 +112,7 @@ try{
     assert.equal(await p.locator('.calibration .evalList details').count(),0)
     assert.equal(modelLoads,2)
    }else{
+    if(i===3||i===9)assert.equal(await p.locator('.labEvidence code').innerText(),booking)
     await p.click('#play')
     await check('#result code')
    }

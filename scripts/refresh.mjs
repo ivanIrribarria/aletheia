@@ -37,6 +37,8 @@ export async function refresh(file){
         if(!res.ok)throw Error('Missing archive')
         const archive=await res.json()
         if(archive.id!==data.id||archive.attempt!==data.attempt||archive.sha!==data.sha)throw Error('Wrong report')
+        data.flow=archive.flow
+        data.steady=archive.steady
         data.exchanges=Object.fromEntries(Object.entries(archive.cases).filter(([id])=>/^(lastSeat|simultaneousRetry|rejectsBadRequests)-1$/.test(id)))
       }catch{console.warn('Using verified scenario summaries')}
     }

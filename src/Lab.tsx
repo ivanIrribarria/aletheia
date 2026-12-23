@@ -4,6 +4,7 @@ import {useLayoutEffect,useRef,useState} from 'react'
 import {anchors,rows,criteria,coverageRows,reportLink,kind} from './catalog'
 import {useLocale} from './locale'
 import {Illustration} from './Home'
+import {Evidence} from './FlowEvidence'
 import {simulation} from './simulations'
 import {createDrop} from './drop.js'
 import {bookingGuide} from '../booking-guide.js'
@@ -80,6 +81,7 @@ export default function Lab({i}:{i:number}){
       {i===8&&<ActionLink href="#release">{t('Revisar entrega|Review release')} →</ActionLink>}
     </div>
     {i===13?<Calibration/>:i===12?<Evaluation/>:i===11?<Visual/>:automated?<Engine key={i} i={i}/>:<Simulation key={i} i={i}/>}
+    {[0,1,2,3,9].includes(i)&&<Evidence key={'e'+i} i={i}/>}
     <article aria-live="polite"><div><small>{row[lang]}</small><h3>{row[2+lang]}</h3><div id="tools">{row[6]}</div></div>
       <div><p>{row[4+lang]}</p><strong>{t('Criterio de aceptación|Acceptance criterion')}</strong><p>{t(criteria[i])}</p></div></article>
   </section>
