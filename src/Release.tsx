@@ -1,3 +1,4 @@
+import Evidence from './Evidence'
 import {deviceLabel,keyFor,labels,reviewable,useReviews,Verdict} from './reviews'
 import {Panel,PageHeading,ActionLink} from './ui'
 import {checks} from './catalog'
@@ -8,8 +9,11 @@ export default function Release(){
   const {values,toggle,decisions,pending}=useReviews()
   return <section data-panel="" id="release-page">
     <PageHeading title={t('¿Publicamos?|Ready to ship?')}><small>03 / QA Lead</small></PageHeading>
-    <p>{t('Simula una revisión de entrega. Marca únicamente las comprobaciones que tienen evidencia.|Simulate a release review. Check only the items backed by evidence.')}</p>
-    <ActionLink href="#ci">{t('Consultar evidencias|View evidence')} →</ActionLink>
+    <p>{t('Simulación con resultados de Booking API y una ejecución local de Playwright. Cada fuente tiene su propia fecha.|Simulation using Booking API results and a local Playwright run. Each source has its own date.')}</p>
+    <Verdict id="verdict"/>
+    <Evidence/>
+    <h2 className="manualTitle">{t('Comprobaciones manuales|Manual checks')}</h2>
+    <p>{t('Estas pruebas no cubren todos los riesgos. Marca solo lo que puedas justificar para esta ejecución.|These tests do not cover every risk. Confirm only what you can substantiate for this run.')}</p>
     <div id="checks">{checks.map((label,j)=><label key={j}><input type="checkbox" checked={values[j]} onChange={()=>toggle(j)}/>{t(label)}</label>)}</div>
     <section className="qaQueue">
       <small>Visual Testing · {reviewable.length-pending.length}/{reviewable.length} {t('revisadas|reviewed')}</small>
@@ -30,6 +34,6 @@ export default function Release(){
         </Panel>
       })}
     </section>
-    <Verdict id="verdict"/>
+    <Verdict/>
   </section>
 }

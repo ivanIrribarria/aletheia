@@ -27,7 +27,7 @@ export const criteria=[
 'La segunda cuenta no recibe datos de la reserva ajena.|The second account receives no data from the other booking.',
 'Máximo de 40 píxeles distintos por captura. El control debe superar ese límite.|At most 40 different pixels per screenshot. The control must exceed that limit.'
 ]
-export const checks=['Sin sobreventa ni cobros duplicados|No overselling or duplicate charges','Contratos y permisos verificados|Contracts and permissions verified','Carga objetivo y recuperación validadas|Target load and recovery verified','Flujos críticos en web y móvil aprobados|Critical web and mobile flows passed','Responsable y plan de reversión definidos|Owner and rollback plan defined']
+export const checks=['Pagos sin cobros duplicados|Payments verified for duplicate charges','Permisos y acceso a datos verificados|Permissions and data access checked','Recuperación ante fallos bajo carga|Failure recovery under load','Flujos críticos en web y móvil aprobados|Critical web and mobile flows passed','Responsable y plan de reversión definidos|Owner and rollback plan defined']
 
 export const anchors=['backend','contracts','performance-lab','events','native','hybrid','web','ai','lead','resilience','access','visual']
 export const coverageRows=[

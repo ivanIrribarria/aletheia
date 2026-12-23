@@ -16,3 +16,21 @@
 @media(max-width:550px){.qaActions [data-ui]{font-size:13px;padding:8px 10px}}
 .qaVerdict[data-pending=true],#verdict[data-pending=true]{background:#fff4d7;color:#714607}
 .viewer,.qaReview{scroll-margin-top:94px}
+.evidence{margin:26px 0}
+.evidence h2,.manualTitle{font-size:clamp(23px,2.1vw,30px);letter-spacing:-.04em}
+.evidence h2{margin-right:auto}
+.evidence p{font-size:14px;max-width:none;margin:10px 0 16px}
+.qaSource,.gate>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qaSource{font-size:14px}
+.qaSource span{margin-right:auto}
+.qaBadge{font-size:13px;border-radius:12px;padding:5px 10px;background:#fff2cd;color:#704900}
+.qaBadge[data-state=passed]{color:#005740;background:#c4f7e9}
+.qaBadge[data-state=failed]{color:#81261b;background:#ffded6}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.gate{padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.gate>div{justify-content:space-between}
+.gate h3{margin:0;font-size:21px;letter-spacing:-.03em}
+.gate summary,.gate details a{font-size:14px;color:#005667;cursor:pointer}
+.gate details a{display:block;padding:6px 0;text-decoration:underline}
+.gate>a{margin-top:auto;align-self:start}
+@media(min-width:1050px){.gates{grid-template-columns:1fr 1fr}}

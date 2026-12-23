@@ -1,3 +1,6 @@
+import {useSyncExternalStore} from 'react'
+import {latest,subscribe,runKey} from './ci.js'
+import {evaluate} from './gates'
 import {createContext,useContext,useEffect,useState,type ReactNode} from 'react'
 import {checks} from './catalog'
 import {useLocale,type Translate} from './locale'
@@ -15,13 +18,14 @@ export const reviewable=run.rows.filter(r=>r.name==='control'||r.pixels>run.maxD
 export const keyFor=(r:Capture)=>r.device+'/'+r.name
 export const deviceLabel=(r:Capture,t:Translate)=>t(r.device==='mobile'?'Móvil|Mobile':'Escritorio|Desktop')
 type Decision={approved:boolean,reason:string}
-type State={values:boolean[],decisions:Record<string,Decision>}
+type State={checkedRun:string,values:boolean[],decisions:Record<string,Decision>}
 const storageKey='aletheia:review:'+run.date
-function fresh():State{return {values:checks.map(()=>false),decisions:{}}}
+function fresh():State{return {checkedRun:'',values:checks.map(()=>false),decisions:{}}}
 function load(){
   const state=fresh()
   try{
     const saved=JSON.parse(sessionStorage.getItem(storageKey)??'null')
+    state.checkedRun=saved?.checkedRun??''
     state.values=checks.map((_,n)=>saved?.values?.[n]===true)
     for(const row of reviewable){
       const key=keyFor(row)
@@ -49,9 +53,13 @@ function useReviewState(){
   }
   const rejected=reviewable.filter(r=>state.decisions[keyFor(r)]?.approved===false)
   const pending=reviewable.filter(r=>!state.decisions[keyFor(r)])
-  const manual=state.values.filter(value=>!value).length
-  return {...state,persistent,decide,rejected,pending,manual,
-    toggle:(i:number)=>set(prev=>({...prev,values:prev.values.map((v,n)=>n===i?!v:v)}))}
+  const source=useSyncExternalStore(subscribe,latest)
+  const key=source.run?runKey(source.run):'unknown'
+  const automatic=evaluate(source.run,source.report,run)
+  const values=state.checkedRun===key?state.values:checks.map(()=>false)
+  const manual=values.filter(value=>!value).length
+  return {...state,values,source,key,automatic,persistent,decide,rejected,pending,manual,
+    toggle:(i:number)=>set(prev=>({...prev,checkedRun:key,values:values.map((v,n)=>n===i?!v:v)}))}
 }
 const Context=createContext<ReturnType<typeof useReviewState>|null>(null)
 export function ReviewProvider({children}:{children:ReactNode}){
@@ -60,11 +68,15 @@ export function ReviewProvider({children}:{children:ReactNode}){
 export function useReviews(){return useContext(Context)!}
 export function Verdict({id}:{id?:string}){
   const {t}=useLocale()
-  const {pending,rejected,manual}=useReviews()
-  const blocked=!!(manual||rejected.length||pending.length)
-  return <div id={id} className="qaVerdict" data-blocked={blocked} data-pending={blocked&&!rejected.length} role="status">
-    <strong>{rejected.length?t('Entrega bloqueada|Release blocked'):blocked?t('Entrega pendiente|Release pending'):t('Lista para aprobación humana|Ready for human approval')}</strong>
+  const {pending,rejected,manual,automatic,source}=useReviews()
+  const failed=!!(rejected.length||automatic.failed)
+  const blocked=!!(failed||manual||pending.length||automatic.pending||source.busy)
+  return <div id={id} className="qaVerdict" data-blocked={blocked} data-pending={blocked&&!failed} role="status">
+    <strong>{failed?t('Entrega bloqueada|Release blocked'):blocked?t('Entrega pendiente|Release pending'):t('Lista para aprobación humana|Ready for human approval')}</strong>
     <div>{[
+      automatic.failed?t('Controles fallidos|Failed gates')+' · '+automatic.failed:'',
+      automatic.pending?t('Sin confirmar|Unconfirmed')+' · '+automatic.pending:'',
+      source.busy?t('Consultando CI…|Checking CI…'):'',
       rejected.length?t('Rechazos visuales|Visual rejections')+' · '+rejected.length:'',
       pending.length?t('Sin revisar|Unreviewed')+' · '+pending.length:'',
       manual?t('Comprobaciones pendientes|Outstanding checks')+' · '+manual:''

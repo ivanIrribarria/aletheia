@@ -92,6 +92,15 @@ try{
   }
   await p.click('nav a[href="#release"]')
   await check('#checks')
+  for(const [i,selector] of ['#cases .case','[data-test=missingBookingIdBreaksContract]','#performance .bar','.comparison'].entries()){
+    const link=p.locator('.gate > a').nth(i)
+    const href=await link.getAttribute('href')
+    await link.click()
+    await p.waitForSelector(selector)
+    assert.equal(new URL(p.url()).hash,href)
+    await p.goBack()
+    await p.waitForSelector('.qaQueue')
+  }
   for(const b of await p.locator('#checks input').all())await b.check()
   await p.waitForSelector('#verdict[data-blocked=true]')
   await p.click('.qaQueue a[href="#visual/desktop/control"]')
@@ -150,6 +159,38 @@ try{
     assert.equal(await p.locator("html").getAttribute("lang"),"en")
    }
   }
+  // Mock only the public CI responses. Verify a new attempt cannot inherit manual approval.
+  const ciRun={id:99999999999,run_number:99999,run_attempt:1,event:'push',head_sha:'abcdef012345',
+    updated_at:'2026-12-22T21:15:00Z',status:'in_progress',conclusion:null}
+  const groups={lastSeat:[5,0,0],simultaneousRetry:[5,0,0],rejectsBadRequests:[1,0,0],missingBookingIdBreaksContract:[1,0,0]}
+  const load={times:[1,2,300,350],requests:200,errors:0,failed:0}
+  await p.route('https://api.github.com/**',r=>r.fulfill({json:r.request().url().endsWith('/jobs')?
+    {jobs:[{name:'JUnit · '+JSON.stringify(groups)+' · k6 · '+JSON.stringify(load)}]}:{workflow_runs:[ciRun]}}))
+  await p.goto(base+'#release')
+  await p.click('.evidence button')
+  await check('.qaSource [data-state=pending]')
+  assert.equal(await p.locator('#checks input:checked').count(),0)
+  assert.equal(await p.locator('.gate [data-state=pending]').count(),3)
+  await p.locator('#checks input').first().check()
+  ciRun.status='completed'
+  ciRun.conclusion='success'
+  await p.click('.evidence button')
+  await check('.gate:nth-child(3) [data-state=failed]')
+  assert.match(await p.locator('#verdict').innerText(),/Entrega bloqueada/)
+  ciRun.run_attempt++
+  load.times[2]=299
+  groups.lastSeat=[4,0,1]
+  delete groups.missingBookingIdBreaksContract
+  await p.click('.evidence button')
+  await check('.gate:nth-child(3) [data-state=passed]')
+  assert.equal(await p.locator('.gate [data-state=pending]').count(),2)
+  assert.equal(await p.locator('#checks input:checked').count(),0)
+  assert.match(await p.locator('#verdict').innerText(),/Entrega pendiente/)
+  ciRun.run_attempt++
+  groups.lastSeat=[4,1,0]
+  await p.click('.evidence button')
+  await check('.gate:first-child [data-state=failed]')
+  assert.match(await p.locator('#verdict').innerText(),/Entrega bloqueada/)
   assert.deepEqual(errors,[])
   console.log('Navigation checks passed')
 }finally{

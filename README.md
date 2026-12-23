@@ -65,6 +65,17 @@ Recording uses the same screenshot buffer for Playwright's snapshot assertion an
 
 ### QA Lead exercise
 
-Open the [desktop](https://aletheia-qa.pages.dev/#visual/desktop/control) or [mobile](https://aletheia-qa.pages.dev/#visual/mobile/control) control. Treat both injected color changes as proposed designs. Each decision requires a reason. The [release review](https://aletheia-qa.pages.dev/#release) includes both controls and any recorded comparisons over the pixel limit. A rejection blocks the simulated release. Outstanding reviews or unchecked manual criteria leave it pending. Completing all checks and approving all differences makes it ready for human approval.
+Open the [desktop](https://aletheia-qa.pages.dev/#visual/desktop/control) or [mobile](https://aletheia-qa.pages.dev/#visual/mobile/control) control. Treat both injected color changes as proposed designs. Each decision requires a reason. The [release review](https://aletheia-qa.pages.dev/#release) includes both controls and any recorded comparisons over the pixel limit. A rejection blocks the simulated release. Outstanding reviews or unchecked manual criteria leave it pending. The verdict also requires successful automatic checks. It is a simulation, never a deployment command.
 
 The app keeps decisions and the checklist in session storage for this report, with an in-memory fallback. Changing a decision does not change the test outcome, approve a baseline, or deploy anything.
+
+### Automatic evidence in QA Lead
+
+[QA Lead](https://aletheia-qa.pages.dev/#release) shares the latest Booking run with Status & tests. It checks public read-only CI metadata while visible and provides a manual refresh. If unavailable, the UI labels the last known snapshot and its date. Each CI link targets that run and attempt. Manual confirmations are tied to the Booking attempt and local visual run. The two sources are independently dated and do not establish that the same commit was tested.
+
+- Booking must finish successfully. Backend requires at least five last-seat, five idempotency and one invalid-request pass. The OpenAPI negative test must pass. Failures block and missing or skipped results stay pending.
+- The bounded k6 scenario requires 200 HTTP requests, zero HTTP errors and failed checks, and p95 below 300 ms. Recovery and production capacity still require human evidence.
+- The separate Playwright report must pass all 12 tests and 14 comparisons. Injected color controls belong to the human exercise only.
+- Payments, authorization, recovery, critical end-to-end flows and rollback ownership are manual checks. Reviewers cannot toggle the automated results.
+
+The local navigation suite exercises evidence links, loss of CI access, a running workflow, threshold failure, skipped and missing tests, failure and reset on a new attempt. Its fixtures are not part of the production site.

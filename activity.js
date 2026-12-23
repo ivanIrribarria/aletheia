@@ -1,3 +1,4 @@
+import {monitor,publicCI,liveReport,runKey,publish} from './src/ci.js'
 import {q,t,lang,element,picker,currentReport,updateReport,modelHistory} from './src/runtime.js'
 import {suiteIds} from './src/catalog'
 import {bookingCases,bookingExchanges,readBooking} from './booking-guide.js'
@@ -12,31 +13,6 @@ function labelState(item){
   const key=item.conclusion||item.status
   return t(stateNames[key]||key)
 }
-async function publicCI(path){
-  const res=await fetch('https://api.github.com/repos/ivanIrribarria/aletheia/actions/'+path,{
-    credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(10000)
-  })
-  if(!res.ok){
-    if([403,429].includes(res.status))monitor.retry=Math.max(Date.now()+60000,Number(res.headers.get('x-ratelimit-reset'))*1000||0)
-    throw Error('CI '+res.status)
-  }
-  return res.json()
-}
-function liveReport(run,jobs){
-  const job=jobs.find(j=>j.name.startsWith('JUnit · '))
-  if(!job)return null
-  const [tests,metrics]=job.name.slice('JUnit · '.length).split(' · k6 · ')
-  const groups=JSON.parse(tests),k6=metrics?JSON.parse(metrics):null
-  const count=n=>Number.isSafeInteger(n)&&n>=0
-  if(!groups||Array.isArray(groups)||typeof groups!=='object'||!Object.values(groups).every(a=>Array.isArray(a)&&a.length===3&&a.every(count)))throw Error('JUnit')
-  if(k6&&(!Array.isArray(k6.times)||k6.times.length!==4||!k6.times.every(n=>Number.isFinite(n)&&n>=0)||![k6.requests,k6.errors,k6.failed].every(count)))throw Error('k6')
-  const samples=(job?.steps||[]).map(step=>step.name).filter(name=>/^HTTP (lastSeat|simultaneousRetry|rejectsBadRequests) · \[/.test(name))
-  return {id:run.id,attempt:run.run_attempt,sha:run.head_sha,date:run.updated_at,status:run.conclusion,groups,k6,samples}
-}
-
-const monitor={visible:false,busy:false,last:0,next:0,runs:typeof bookingHistory==='undefined'?[]:bookingHistory,
-  selected:null,retry:0,archives:new Map(),loading:new Set(),failed:new Set()}
-const runKey=r=>r.id+'-'+r.run_attempt
 const runDate=r=>new Date(r.run_started_at||r.updated_at).toLocaleString(lang?'en-GB':'es-ES',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})+' UTC'
 function duration(r){
   return Math.max(0,Math.round((Date.parse(r.updated_at)-Date.parse(r.run_started_at))/1000))||0
@@ -208,17 +184,22 @@ async function loadDetail(run){
       s.archives.set(key,data)
     }
   }catch{s.failed.add(key)}
-  finally{s.loading.delete(key);if(key===s.selected)drawDetail()}
+  finally{s.loading.delete(key);if(run===s.runs[0])publish();if(key===s.selected)drawDetail()}
 }
 async function syncActivity(force=false){
   const s=monitor
-  if(!q('#activity')||suite===4||s.busy||document.hidden||Date.now()<s.retry||(!force&&(!s.visible||Date.now()<s.next)))return
+  const reviewing=!!q('#release-page')
+  if(!reviewing&&(!q('#activity')||suite===4||(!force&&!s.visible)))return
+  if(s.busy||document.hidden||Date.now()<s.retry||(!force&&Date.now()<s.next))return
   s.busy=true
-  q('.activityHead button').disabled=true
+  publish()
+  const button=q('.activityHead button')
+  if(button)button.disabled=true
   try{
     const data=await publicCI('workflows/booking.yml/runs?branch=main&per_page=10')
     const runs=data.workflow_runs.filter(r=>['push','workflow_dispatch'].includes(r.event)&&[r.id,r.run_attempt].every(Number.isSafeInteger))
-    if(!runs.length||runs[0].run_number<s.runs[0]?.run_number)throw Error('Stale history')
+    if(!runs.length||runs[0].run_number<s.runs[0]?.run_number||
+      (runs[0].id===s.runs[0]?.id&&runs[0].run_attempt<s.runs[0].run_attempt))throw Error('Stale history')
     for(const run of runs){
       const old=s.runs.find(r=>runKey(r)===runKey(run))
       if(old?.status==='completed')run.jobs=old.jobs
@@ -229,7 +210,8 @@ async function syncActivity(force=false){
     }
     const latest=runs[0]
     if(latest.status==='completed'&&latest.jobs){
-      const report=liveReport(latest,latest.jobs)
+      let report
+      try{report=liveReport(latest,latest.jobs)}catch{/* Keep the new run pending without reusing older metrics. */}
       if(report){
         if(currentReport.id===report.id&&currentReport.attempt===report.attempt)report.exchanges=currentReport.exchanges
         updateReport(report)
@@ -247,9 +229,21 @@ async function syncActivity(force=false){
   finally{
     s.busy=false
     s.next=Date.now()+(s.error||s.runs.every(r=>r.status==='completed')?120000:15000)
+    publish()
     showActivity()
   }
 }
+export function watchRelease(){
+  const check=()=>syncActivity()
+  check()
+  const timer=setInterval(check,15000)
+  document.addEventListener('visibilitychange',check)
+  return ()=>{
+    clearInterval(timer)
+    document.removeEventListener('visibilitychange',check)
+  }
+}
+export function refreshRelease(){return syncActivity(true)}
 export function mountReports(selectedSuite,key){
   suite=selectedSuite
   monitor.selected=key||null
