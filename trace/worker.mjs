@@ -62,7 +62,7 @@ async function encode(input){
     return {vector:vector.map(x=>x/norm),truncated}
   })
 }
-async function load(){
+async function load(groups){
   const [weights,dictionary]=await Promise.all(['model_quantized.onnx','vocab.txt'].map(file=>fetch(new URL(file,import.meta.url))))
   if(!weights.ok||!dictionary.ok)throw Error('Resource unavailable')
   vocab=new Map((await dictionary.text()).split(/\r?\n/).map((token,id)=>[token,id]))
@@ -70,26 +70,28 @@ async function load(){
   self.postMessage({phase:'init'})
   session=await ort.InferenceSession.create(buffer,{executionProviders:['wasm']})
   self.postMessage({phase:'references'})
-  const vectors=await encode(classes.flat())
-  references=classes.map(group=>group.map(()=>vectors.shift().vector))
+  const vectors=await encode(groups.flat())
+  references=groups.map(group=>group.map(()=>vectors.shift().vector))
 }
 self.onmessage=async({data})=>{
   try{
-    if(!references)await load()
+    // Each consumer owns its dedicated worker and reference set.
+    const review=data.mode==='release'
+    if(!references)await load(review?data.groups:classes)
     const start=performance.now()
     const results=[]
     for(const text of data.logs){
       self.postMessage({phase:'analyse',done:results.length,total:data.logs.length})
       // Avoid biasing predictions towards inventory just because a URL says /bookings.
-      const normal=text
+      const normal=review?text:text
         .replace(/^(?:GET|POST|PUT|PATCH|DELETE|HEAD)\s+\S+\s*(?:→|->)?\s*(\d{3})\s*$/gim,'HTTP $1')
         .replace(/\b[a-z][a-z0-9_]*_(key|pkey|fkey|idx)\b/gi,'database constraint')
       const [query]=await encode([normal])
       const scores=references.map(group=>Math.max(...group.map(v=>v.reduce((sum,x,j)=>sum+x*query.vector[j],0))))
       const ranked=scores.map((score,id)=>({score,id})).sort((a,b)=>b.score-a.score)
       const first=ranked[0]
-      const uncertain=first.score<.4||first.score-ranked[1].score<.055||query.truncated
-      results.push({scores,prediction:uncertain?3:first.id,truncated:query.truncated})
+      const uncertain=first.score<(review ? .45 : .4)||first.score-ranked[1].score<.055||query.truncated
+      results.push({scores,prediction:uncertain?(review?-1:3):first.id,truncated:query.truncated})
     }
     self.postMessage({results,ms:Math.round(performance.now()-start)})
   }catch{self.postMessage({error:true})}

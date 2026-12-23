@@ -1,0 +1,14 @@
+.advisor{margin:18px 0;padding:clamp(16px,2.2vw,30px);overflow-wrap:anywhere}
+.advisorTop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.advisor h2{font-size:clamp(23px,2.1vw,30px);letter-spacing:-.04em;margin:5px 0}
+.advisor h3{font-size:21px;letter-spacing:-.03em;margin:14px 0}
+.advisor p,.advisor li{max-width:90ch;font-size:15px;margin:8px 0 12px}
+.advisor summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--accent)}
+.advisor textarea{display:block;width:100%;margin-top:5px;padding:12px;font:16px Roboto,Arial,sans-serif;color:var(--ink)}
+.advisor label{font-size:14px;padding:4px 0;border:none}
+.qaDraft,.humanRecord{padding:16px;background:#ffffffb5;border-radius:16px;margin:14px 0;border:var(--edge)}
+.qaDraft .qaSuggestion{display:block;color:var(--ink);margin:10px 0;border-left:3px solid #0098ab;padding:8px 14px;background:#dcf7fa9c;border-radius:0 12px 12px 0}
+.qaDraft .qaSuggestion p{margin:4px 0}
+.qaDraft ul{padding-left:20px}
+.humanRecord{background:#d6f7f4}
+.advisor [role=status]:not(:empty){font-weight:600;margin:10px 0;color:var(--accent)}

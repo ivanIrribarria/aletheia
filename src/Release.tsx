@@ -1,3 +1,4 @@
+import Advisor from './Advisor'
 import RiskRegister from './RiskRegister'
 import Executive from './Executive'
 import Evidence from './Evidence'
@@ -8,11 +9,12 @@ import {useLocale} from './locale'
 
 export default function Release(){
   const {t}=useLocale()
-  const {key,values,toggle,decisions,pending}=useReviews()
+  const {key,scope,values,toggle,decisions,pending}=useReviews()
   return <section data-panel="" id="release-page">
     <PageHeading title={t('¿Publicamos?|Ready to ship?')}><small>03 / QA Lead</small></PageHeading>
     <p>{t('Simulación con resultados de Booking API y una ejecución local de Playwright. Cada fuente tiene su propia fecha.|Simulation using Booking API results and a local Playwright run. Each source has its own date.')}</p>
     <Verdict id="verdict"/>
+    <Advisor key={scope}/>
     <Executive/>
     <Evidence/>
     <RiskRegister key={key}/>

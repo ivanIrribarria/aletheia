@@ -1,3 +1,4 @@
+import type {Analysis,Signoff} from './advice'
 import {priority,validEntry,type Entry} from './risks'
 import {useSyncExternalStore} from 'react'
 import {latest,subscribe,runKey} from './ci.js'
@@ -69,6 +70,12 @@ function useReviewState(){
   const failed=!!(rejected.length||automatic.failed||critical.length)
   const blocked=!!(failed||manual||pending.length||automatic.pending||source.busy||moderate.length)
   const verdict=failed?'No-Go':blocked?'Pendiente|Pending':'Go'
+  // A recommendation or signature must never follow a change in evidence.
+  const scope=JSON.stringify([key,source.run?.head_sha,source.run?.status,source.run?.conclusion,
+    source.report?.groups,source.report?.k6,!!source.error,values,entries,state.decisions])
+  const [record,update]=useState<{scope:string,analysis?:Analysis,signoff?:Signoff}>({scope})
+  const current=record.scope===scope?record:{scope}
+  useEffect(()=>{if(record.scope!==scope)update({scope})},[scope,record.scope])
   function saveEntry(item:Entry){
     set(prev=>{
       const list=prev.register[key]??[]
@@ -76,7 +83,8 @@ function useReviewState(){
       return {...prev,register:{...prev.register,[key]:updated}}
     })
   }
-  return {...state,entries,critical,moderate,saveEntry,failed,blocked,verdict,values,source,key,automatic,persistent,decide,rejected,pending,manual,
+  return {...state,...current,setAnalysis:(analysis?:Analysis)=>update({...current,analysis}),
+    sign:(signoff?:Signoff)=>update({...current,signoff}),entries,critical,moderate,saveEntry,failed,blocked,verdict,values,source,key,automatic,persistent,decide,rejected,pending,manual,
     toggle:(i:number)=>set(prev=>({...prev,checkedRun:key,values:values.map((v,n)=>n===i?!v:v)}))}
 }
 const Context=createContext<ReturnType<typeof useReviewState>|null>(null)

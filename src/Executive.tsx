@@ -1,3 +1,4 @@
+import {Recommendation} from './Advisor'
 import {useRef} from 'react'
 import {Button} from './ui'
 import {checks} from './catalog'
@@ -12,8 +13,8 @@ header{border-top:5px solid #009bad;padding-top:20px}small{color:#006578;letter-
 h2{font-size:21px;border-bottom:1px solid #94c9d2;padding-bottom:7px;margin-top:28px}
 .qaVerdict{border:2px solid #008379;background:#e3fcf7;padding:15px;border-radius:12px}
 [data-blocked=true]{border-color:#b44829;background:#fff2ec}[data-pending=true]{border-color:#9c6900;background:#fff6db}
-strong{font-size:19px}a{color:#006378}ul{padding-left:22px}li{margin:5px 0}li,article{break-inside:avoid}
-article{border-left:3px solid #81d8de;padding-left:14px;margin:12px 0}p{margin:6px 0}
+strong{font-size:19px}a{color:#006378}ul{padding-left:22px}li{margin:5px 0}li,article,.qaSuggestion{break-inside:avoid}
+article,.qaSuggestion{border-left:3px solid #81d8de;padding-left:14px;margin:12px 0}p{margin:6px 0}
 @media print{body{padding:0;font-size:10pt}h1{font-size:20pt}h2{font-size:14pt}}
 `
 export default function Executive(){
@@ -46,6 +47,7 @@ export default function Executive(){
     <div hidden><div ref={root}>
       <header><h1>{title}</h1><p>{t('Simulación de QA Lead. La decisión no ejecuta un despliegue.|QA Lead simulation. The decision does not trigger a deployment.')}</p></header>
       <Verdict/>
+      <Recommendation/>
       <h2>{t('Evidencias y alcance|Evidence and scope')}</h2>
       <p>{t('Booking y Playwright proceden de ejecuciones independientes.|Booking and Playwright come from independent runs.')}</p>
       <p>{run?<><a href={base+'ci/all/'+key}>Booking API #{run.run_number}</a> · {run.head_sha.slice(0,7)} · {t('Intento|Attempt')} {run.run_attempt} · {run.updated_at} · {state(states.pipeline)}</>:t('CI sin datos|No CI data')}</p>
