@@ -11,6 +11,7 @@ import {bookingGuide} from '../booking-guide.js'
 import {advanced} from '../advanced.js'
 import {setLanguage} from './runtime.js'
 
+const Playground=lazy(()=>import('./Playground'))
 const Calibration=lazy(()=>import('./Calibration'))
 const Evaluation=lazy(()=>import('./Evaluation'))
 const Visual=lazy(()=>import('./Visual'))
@@ -80,7 +81,7 @@ export default function Lab({i}:{i:number}){
       {i===12&&<ActionLink href="#release">{t('Ver asistente|View assistant')} →</ActionLink>}
       {i===8&&<ActionLink href="#release">{t('Revisar entrega|Review release')} →</ActionLink>}
     </div>
-    {i===13?<Calibration/>:i===12?<Evaluation/>:i===11?<Visual/>:automated?<Engine key={i} i={i}/>:<Simulation key={i} i={i}/>}
+    {i===6?<Playground/>:i===13?<Calibration/>:i===12?<Evaluation/>:i===11?<Visual/>:automated?<Engine key={i} i={i}/>:<Simulation key={i} i={i}/>}
     {[0,1,2,3,9].includes(i)&&<Evidence key={'e'+i} i={i}/>}
     <article aria-live="polite"><div><small>{row[lang]}</small><h3>{row[2+lang]}</h3><div id="tools">{row[6]}</div></div>
       <div><p>{row[4+lang]}</p><strong>{t('Criterio de aceptación|Acceptance criterion')}</strong><p>{t(criteria[i])}</p></div></article>

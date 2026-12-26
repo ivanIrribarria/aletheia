@@ -5,7 +5,7 @@ export const rows=[
 ['Eventos','Events','¿Se envía dos veces la confirmación?','Two confirmation emails?','Entregar dos veces el mismo evento y reiniciar el consumidor antes del acuse de recibo. Verificar una sola notificación en el buzón de pruebas.','Deliver the same event twice and restart the consumer before acknowledgement. Check the test inbox for exactly one notification.','RabbitMQ · PostgreSQL · Mailpit'],
 ['Nativo','Native','¿Qué pasa al volver a la app?','What happens on resume?','Enviar la app a segundo plano durante la confirmación. Al volver, verificar que recupera el estado del servidor en Android y en iOS.','Background the app during confirmation. On resume, verify that Android and iOS restore the booking state from the server.','Kotlin · Espresso / Swift · XCUITest'],
 ['Híbrido','Hybrid','¿Se pierde la reserva al abrir la cámara?','Does opening the camera lose the booking?','En una app con WebView, denegar el permiso de cámara al escanear el QR. Volver a la vista web y validar que se conserva la sesión y hay una alternativa manual.','Deny camera access during QR scanning. Return to the WebView and verify session persistence and a manual fallback.','Capacitor · Appium · WebView'],
-['Web','Web','¿Puedes reservar sin ratón?','Can you book without a mouse?','Recorrer el calendario con teclado, comprobar el foco al cerrar el diálogo y revisar cómo se anuncia un error de disponibilidad.','Navigate the calendar by keyboard, check focus after closing the dialog and review how availability errors are announced.','Playwright · axe-core · WCAG'],
+['Web','Web','¿Puede una entrada ocupar dos butacas?','Can one ticket take two seats?','Mueve la entrada entre butacas, intenta ocupar una bloqueada y suelta fuera del mapa. Compara el resultado con la regla esperada.','Move a ticket between seats, try a blocked seat and drop outside the map. Compare the outcome with the expected rule.','React · Pointer Events · Playwright'],
 ['IA','AI','¿Cuándo debería abstenerse la IA?','When should AI abstain?','Dar a Trace registros de fallos con causa conocida y otros incompletos. Medir diagnósticos correctos, causas inventadas y derivaciones a revisión humana.','Give Trace known failures and incomplete logs. Measure correct diagnoses, invented causes and escalations to human review.','Trace AI · Evals · CI'],
 ['QA Lead','QA Lead','¿Publicamos esta versión?','Should we ship?','Bloquear si hay sobreventa o se rompe el contrato móvil. Documentar los riesgos pendientes, quién los acepta y cuándo revertir el despliegue.','Block overselling and broken mobile contracts. Document remaining risks, who accepts them and when to roll back.','Release criteria · Risk matrix · Rollback']
 ,
@@ -22,7 +22,7 @@ export const criteria=[
 'Un solo correo por reserva, incluso tras el reinicio.|One email per booking even after restart.',
 'Ambos clientes muestran el mismo identificador que la API sin repetir la compra.|Both clients display the API booking ID without repeating the purchase.',
 'El código manual permite continuar sin volver a iniciar sesión.|Manual entry works without signing in again.',
-'El flujo se completa con teclado y el lector de pantalla anuncia el error.|Keyboard users can finish and the screen reader announces the error.',
+'Una entrada solo puede estar en un lugar. Un movimiento rechazado o cancelado conserva el origen. El flujo también funciona con teclado.|One ticket can only be in one place. A rejected or cancelled move preserves its origin. Keyboard users can complete the flow too.',
 'Cada diagnóstico cita evidencia verificable. Sin evidencia, el caso va a revisión.|Each diagnosis cites verifiable evidence. Cases without evidence go to review.',
 'La decisión conserva enlaces a pruebas, responsable y plan de reversión.|The decision records test links, owner and rollback plan.',
 'Un solo cargo y una reserva confirmada tras la reconciliación.|One charge and one confirmed booking after reconciliation.',
@@ -41,7 +41,7 @@ export const coverageRows=[
   ['Reentrega con RabbitMQ y Mailpit|Redelivery with RabbitMQ and Mailpit','Recuperación ante fallo SMTP|SMTP failure recovery'],
   ['Vuelta al primer plano|App resume','Android e iOS en dispositivo|Android and iOS on device'],
   ['Permiso de cámara|Camera permission','WebView con Appium|WebView with Appium'],
-  ['Orden de tabulación|Tab order','Calendario con Playwright y axe|Calendar with Playwright and axe'],
+  ['Arrastrar y soltar con ratón, tacto y teclado|Drag and drop with mouse, touch and keyboard','Auditoría con axe-core|axe-core audit'],
   ['MiniLM y cuatro ejemplos locales|MiniLM and four local examples','Evaluación automática en CI|Automated CI evaluation'],
   ['Lista de comprobaciones manual|Manual checklist','Bloqueo automático de entregas|Automated release gates'],
   ['Timeout y reintento con WireMock|Timeout and retry with WireMock','Caída prolongada del proveedor|Extended provider outage'],
@@ -53,4 +53,4 @@ export const coverageRows=[
 
 export const suiteIds=['all','backend','contracts','performance','ai']
 export function reportLink(i:number){return '#ci/'+suiteIds[i===7?4:i+1]}
-export const kind=(i:number)=>i===11?'Pruebas locales|Local tests':i<=3||i===9?'Pruebas en CI|CI tests':i===7||i===12||i===13?'IA local|Local AI':'Simulación|Simulation'
+export const kind=(i:number)=>i===6?'Playground local|Local playground':i===11?'Pruebas locales|Local tests':i<=3||i===9?'Pruebas en CI|CI tests':i===7||i===12||i===13?'IA local|Local AI':'Simulación|Simulation'

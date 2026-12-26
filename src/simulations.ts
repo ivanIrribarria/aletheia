@@ -15,10 +15,7 @@ export function simulation(i:number,t:Translate){
   }],
   ['Cámara bloqueada|Camera blocked','Código manual|Manual entry','Solo QR|QR only',v=>[
     !v,v?'WebView → QR → 403':'WebView → QR → PIN → OK',t('La reserva debe continuar sin permiso de cámara.|Booking must work without camera access.')]],
-  ['Orden de tabulación|Tab order','Todos los controles|All controls','Confirmación fuera del orden|Confirm skipped',v=>{
-    const order=['Date','Seat','Confirm'].filter(x=>!v||x!=='Confirm')
-    return [order.includes('Confirm'),order.join(' → '),t('El botón de confirmación debe ser accesible con Tab.|Tab must reach the confirmation button.')]
-  }],
+  null, // Seat playground
   null, // Evidence review
   ['Riesgo en la entrega|Release risk','Sin bloqueos|No blockers','Sobreventa|Overselling','Contrato roto|Broken contract',v=>[
     !v,v?t('Bloquear entrega|Block release'):t('Solicitar aprobación|Request approval'),t('Verifica el resto de criterios en QA Lead.|Check remaining criteria under QA Lead.')]],
